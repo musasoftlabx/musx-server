@@ -32,14 +32,16 @@ export default async function* ({ set }: Pick<Context, "set">) {
     return `Error. ${path}: ${message}`;
   };
 
-  // try {
-  //   await mkdir(lockDirectory);
-  // } catch (error) {
-  //   if (!hasCode(error, "EEXIST")) throw error;
-  //   set.status = 409;
-  //   yield "A scan is already running. If a previous process crashed, remove .music-scan.lock only after confirming no scan is active.";
-  //   return;
-  // }
+  try {
+    await mkdir(lockDirectory);
+  } catch (error) {
+    if (!hasCode(error, "EEXIST")) throw error;
+    set.status = 409;
+    yield "A scan is already running. If a previous process crashed, remove .music-scan.lock only after confirming no scan is active.";
+    return;
+  } finally {
+    await rmdir(lockDirectory);
+  }
 
   try {
     // ? Scan files from glob output
@@ -59,8 +61,6 @@ export default async function* ({ set }: Pick<Context, "set">) {
       if (!Boolean(pathExists[0][0])) {
         try {
           count++;
-
-          console.log(file, path);
 
           yield `${count}. ${path}`; // ? Send an output to client to show file being probed.
 
@@ -138,8 +138,6 @@ export default async function* ({ set }: Pick<Context, "set">) {
   } catch (error) {
     yield reportError(musicDirectory, "SCAN", error);
   } finally {
-    await rmdir(lockDirectory);
-
     // ? Delete from DB if file not found
     for await (const { id, path, artwork, waveform, title, artists } of paths) {
       if (!existsSync(`${musicDirectory}/${path}`)) {
