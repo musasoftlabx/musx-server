@@ -32,6 +32,8 @@ export default async function* ({ set }: Pick<Context, "set">) {
     return `Error. ${path}: ${message}`;
   };
 
+  console.log(scanError);
+
   try {
     await mkdir(lockDirectory);
   } catch (error) {
