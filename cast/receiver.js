@@ -44,8 +44,9 @@ observeMarquee(artist, artistMarquee);
 observeMarquee(title, titleMarquee);
 
 function updateArtistImage(contentUrl) {
+  const toSlice = contentUrl.split("/").length === 8 ? 2 : 1;
   const imageUrl = contentUrl
-    ? `${contentUrl.split("/").slice(0, -1).join("/")}/artist.jpg` //new URL("artist.jpg", new URL(contentUrl, document.baseURI)).href
+    ? `${contentUrl.split("/").slice(0, -toSlice).join("/")}/artist.jpg` //new URL("artist.jpg", new URL(contentUrl, document.baseURI)).href
     : null;
   if (imageUrl === artistImageUrl) return;
   artistImageUrl = imageUrl;
