@@ -573,6 +573,7 @@ body:not(.no-lyrics) .artist-icon {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  margin-left: -2px;
 }
 
 body.no-lyrics #title {
