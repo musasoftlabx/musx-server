@@ -32,22 +32,22 @@ export default async function* ({ set }: Pick<Context, "set">) {
     return `Error. ${path}: ${message}`;
   };
 
-  console.log(scanError);
-
-  try {
-    await mkdir(lockDirectory);
-  } catch (error) {
-    if (!hasCode(error, "EEXIST")) throw error;
-    set.status = 409;
-    yield "A scan is already running. If a previous process crashed, remove .music-scan.lock only after confirming no scan is active.";
-    return;
-  }
+  // try {
+  //   await mkdir(lockDirectory);
+  // } catch (error) {
+  //   if (!hasCode(error, "EEXIST")) throw error;
+  //   set.status = 409;
+  //   yield "A scan is already running. If a previous process crashed, remove .music-scan.lock only after confirming no scan is active.";
+  //   return;
+  // }
 
   try {
     // ? Scan files from glob output
     for await (const path of glob.scan({ cwd: musicDirectory })) {
       // ? Remove special characters from filename
       const file = path.replaceAll("$", "\\$").replaceAll("`", "\\`");
+
+      console.log(file, path);
 
       // ? Add special characters from filename
       //const path = file.replaceAll("\\$", "$").replaceAll("\\`", "`");
@@ -137,22 +137,22 @@ export default async function* ({ set }: Pick<Context, "set">) {
     }
   } catch (error) {
     yield reportError(musicDirectory, "SCAN", error);
-  }
+  } finally {
+    await rmdir(lockDirectory);
 
-  await rmdir(lockDirectory);
-
-  // ? Delete from DB if file not found
-  for await (const { id, path, artwork, waveform, title, artists } of paths) {
-    if (!existsSync(`${musicDirectory}/${path}`)) {
-      DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-      DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-        path,
-        title,
-        artists,
-        dateTime,
-      ]);
-      await unlink(`./Artwork/${artwork}`);
-      await unlink(`./Waveform/${waveform}`);
+    // ? Delete from DB if file not found
+    for await (const { id, path, artwork, waveform, title, artists } of paths) {
+      if (!existsSync(`${musicDirectory}/${path}`)) {
+        DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+        DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+          path,
+          title,
+          artists,
+          dateTime,
+        ]);
+        await unlink(`./Artwork/${artwork}`);
+        await unlink(`./Waveform/${waveform}`);
+      }
     }
   }
 }
