@@ -16,6 +16,8 @@ import playlists from "./routes/playlists";
 import createPlaylistWithTrack from "./routes/createPlaylistWithTrack";
 import createPlaylist, { CreatePlaylist } from "./routes/createPlaylist";
 import scan from "./routes/scan";
+import scanWaveforms from "./routes/scan-waveforms";
+import scanArtworks from "./routes/scan-artworks";
 import rescan from "./routes/rescan";
 import reset from "./routes/reset";
 import init from "./routes/init";
@@ -49,7 +51,6 @@ import generateImageAI, { Prompt } from "./routes/generateImageAI";
 import dayjs from "dayjs";
 import editPlaylist, { PlaylistProps } from "./routes/editPlaylist";
 import deletePlaylist, { DeletePlaylist } from "./routes/deletePlaylist";
-import scanWaveforms from "./routes/scan-waveforms";
 
 init();
 
@@ -94,6 +95,7 @@ const app = new Elysia()
   .get("/html", () => scanner())
   .get("/scanner", () => Bun.file("scanner.tsx"))
   .get("/scan", scan)
+  .get("/scan-artworks", scanArtworks)
   .get("/scan-waveforms", scanWaveforms)
   // .get("/scan", function* (params) {
   //   return scan(params);
