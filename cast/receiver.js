@@ -338,12 +338,11 @@ playerManager.addEventListener(
 
     const metadata = media.metadata || {};
     const imageUrl = metadata.images?.[0]?.url;
-    const pathLength = media.contentUrl.split("/").length === 8 ? 2 : 1;
 
     setText(title, `${metadata.title}.`, "Unknown Track");
     setText(artist, metadata.artist, "Unknown Artist");
     setText(album, metadata.albumName, "");
-    const isSingle = pathLength === 7 ? true : false;
+    const isSingle = media.contentUrl.split("/").length === 7 ? true : false;
     albumChip.textContent = isSingle ? "SINGLE" : "ALBUM";
     album.hidden = isSingle;
 
