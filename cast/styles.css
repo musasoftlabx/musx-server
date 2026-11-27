@@ -929,7 +929,8 @@ body.no-lyrics #title {
 .lyric-line {
   margin: 0;
   padding: 1vh 0;
-  font-size: clamp(18px, 2.2vw, 32px);
+  font-size: clamp(16px, 2.2vw, 32px);
+  font-family: "Jura-Light", sans-serif;
   font-weight: 700;
   line-height: 1.3;
   color: rgba(255, 255, 255, 0.28);
@@ -949,7 +950,7 @@ body.no-lyrics #title {
   color: var(--white);
   transform: scale(1.04);
   text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
-  font-family: "Abel", sans-serif;
+  font-family: "Jura-Bold", sans-serif;
   background: linear-gradient(105deg, #e6ce81, #d6afea 85%);
   -webkit-background-clip: text;
   background-clip: text;
