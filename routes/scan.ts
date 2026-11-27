@@ -47,8 +47,6 @@ export default async function* ({ set }: Pick<Context, "set">) {
       // ? Remove special characters from filename
       const file = path.replaceAll("$", "\\$").replaceAll("`", "\\`");
 
-      console.log(file, path);
-
       // ? Add special characters from filename
       //const path = file.replaceAll("\\$", "$").replaceAll("\\`", "`");
 
@@ -61,6 +59,8 @@ export default async function* ({ set }: Pick<Context, "set">) {
       if (!Boolean(pathExists[0][0])) {
         try {
           count++;
+
+          console.log(file, path);
 
           yield `${count}. ${path}`; // ? Send an output to client to show file being probed.
 
