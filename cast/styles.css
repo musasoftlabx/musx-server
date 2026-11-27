@@ -556,7 +556,7 @@ body:not(.no-lyrics) .artist-icon {
   flex: 1;
   letter-spacing: 3px;
   min-width: 0;
-  max-width: 30vw;
+  max-width: 28vw;
   overflow: hidden;
 }
 
@@ -950,7 +950,6 @@ body.no-lyrics #title {
   color: var(--white);
   transform: scale(1.04);
   font-weight: 700;
-  margin-left: -2vw;
   text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
   background: linear-gradient(105deg, #e6ce81, #d6afea 85%);
   -webkit-background-clip: text;
@@ -1151,8 +1150,27 @@ body:not(.no-lyrics) .footer {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .artist-marquee.is-overflowing,
+  body:not(.no-lyrics) .title-marquee.is-overflowing {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 12px,
+      #000 calc(100% - 12px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 12px,
+      #000 calc(100% - 12px),
+      transparent
+    );
+  }
+
   .artist-marquee.is-overflowing #artist,
   body:not(.no-lyrics) .title-marquee.is-overflowing #title {
+    padding-inline: 12px;
     animation: text-marquee var(--marquee-duration) linear infinite alternate;
   }
 

@@ -94,6 +94,7 @@ function receiver() {
   const listeners = new Map<string, ((event: { type: string }) => void)[]>();
   const body = element();
   const resizers: (() => void)[] = [];
+  const observations: { node: ReturnType<typeof element>; box?: string }[] = [];
   const state = { items: [] as QueueItem[], currentIndex: 0, playerState: "IDLE" };
   const queue = {
     getItems: () => state.items,
@@ -119,7 +120,9 @@ function receiver() {
       constructor(callback: () => void) {
         resizers.push(callback);
       }
-      observe() {}
+      observe(node: ReturnType<typeof element>, options?: { box?: string }) {
+        observations.push({ node, box: options?.box });
+      }
     },
     document: {
       body,
@@ -166,6 +169,7 @@ function receiver() {
     nodes,
     body,
     state,
+    observations,
     setMedia: (metadata: MediaInformation["metadata"]) => {
       media = { contentUrl: "https://receiver.test/track.mp3", metadata };
     },
@@ -301,6 +305,17 @@ test("artist marquee activates only on overflow and adapts to text and viewport 
   app.resize();
   expect(viewport.classList.contains("is-overflowing")).toBe(false);
   expect(viewport.style.getPropertyValue("--marquee-offset")).toBe("0px");
+});
+
+test("marquee observes padded text bounds when calculating scroll distance", () => {
+  const app = receiver();
+  app.start();
+  for (const id of ["title", "artist"]) {
+    expect(app.observations).toContainEqual({
+      node: app.nodes.get(id),
+      box: "border-box",
+    });
+  }
 });
 
 test("title marquee adapts to text and viewport changes independently of the artist", () => {

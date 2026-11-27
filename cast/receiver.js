@@ -88,7 +88,7 @@ function observeMarquee(text, viewport) {
     );
   });
   observer.observe(viewport);
-  observer.observe(text);
+  observer.observe(text, { box: "border-box" });
 }
 
 function updateIdleContainer(finished = false) {
