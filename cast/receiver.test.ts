@@ -23,20 +23,48 @@ interface MediaInformation {
   metadata: { title?: string; albumName?: string };
 }
 
+interface RenderNode {
+  textContent: string;
+  className: string;
+  children: RenderNode[];
+  isFragment?: boolean;
+}
+
 function element() {
   const classes = new Set<string>();
   const properties = new Map<string, string>();
   const events = new Map<string, (() => void)[]>();
+  const children: RenderNode[] = [];
+  let text = "";
   return {
     src: "artwork.png",
-    textContent: "",
+    className: "",
+    children,
+    get textContent() {
+      return children.length ? children.map((child) => child.textContent).join("") : text;
+    },
+    set textContent(value: string) {
+      children.length = 0;
+      text = value;
+    },
     hidden: false,
     clientWidth: 100,
     scrollWidth: 100,
     naturalWidth: 0,
-    replaceChildren() {},
+    offsetTop: 0,
+    offsetHeight: 20,
+    parentElement: { clientHeight: 100 },
+    appendChild(node: RenderNode) {
+      if (node.isFragment) children.push(...node.children);
+      else children.push(node);
+    },
+    replaceChildren() {
+      children.length = 0;
+      text = "";
+    },
     classList: {
       add: (name: string) => classes.add(name),
+      remove: (name: string) => classes.delete(name),
       toggle(name: string, enabled: boolean) {
         if (enabled) classes.add(name);
         else classes.delete(name);
@@ -77,6 +105,7 @@ function receiver() {
     setSupportedMediaCommands() {},
     getMediaInformation: () => media,
     getPlayerState: () => state.playerState,
+    getCurrentTimeSec: () => 0,
     getQueueManager: () => queue,
     addEventListener(type: string, listener: (event: { type: string }) => void) {
       listeners.set(type, [...(listeners.get(type) ?? []), listener]);
@@ -95,6 +124,13 @@ function receiver() {
     document: {
       body,
       getElementById: (id: string) => nodes.get(id) ?? null,
+      createElement: () => element(),
+      createDocumentFragment: () => ({ ...element(), isFragment: true }),
+      createTextNode: (text: string): RenderNode => ({
+        textContent: text,
+        className: "",
+        children: [],
+      }),
       baseURI: "https://receiver.test/cast/index.html",
     },
     cast: {
@@ -134,6 +170,7 @@ function receiver() {
       media = { contentUrl: "https://receiver.test/track.mp3", metadata };
     },
     start: () => runInContext(source, vmContext),
+    renderLyrics: (text: string) => runInContext("renderLyrics", vmContext)(text),
     resize: () => resizers.forEach((callback) => callback()),
     updateArtistImage: (url: string | null) =>
       runInContext("updateArtistImage", vmContext)(url),
@@ -147,6 +184,36 @@ function receiver() {
     },
   };
 }
+
+test("renders parenthesized lyrics safely in synced and unsynced lines", () => {
+  const app = receiver();
+  app.start();
+  const lyrics = app.nodes.get("lyrics")!;
+  const text = "Sing (hey) and (call (back)) <img> (again)";
+
+  for (const raw of [text, `[00:00.00]${text}`]) {
+    app.renderLyrics(raw);
+    const line = lyrics.children[0];
+    expect(line.textContent).toBe(text);
+    expect(line.children.filter((child) => child.className === "lyric-parenthetical")
+      .map((child) => child.textContent)).toEqual([
+      "(hey)",
+      "(call (back))",
+      "(again)",
+    ]);
+    expect(line.children.some((child) => child.textContent.includes("<img>"))).toBe(true);
+  }
+});
+
+test("leaves unmatched parentheses unchanged and preserves empty lyric gaps", () => {
+  const app = receiver();
+  app.start();
+  app.renderLyrics("[00:00.00] unmatched (words\n[00:02.00]");
+  const [line, gap] = app.nodes.get("lyrics")!.children;
+  expect(line.textContent).toBe("unmatched (words");
+  expect(line.children.some((child) => child.className === "lyric-parenthetical")).toBe(false);
+  expect(gap.textContent).toBe("♪");
+});
 
 test("single metadata hides the album name and album metadata restores it", () => {
   const app = receiver();

@@ -192,6 +192,31 @@ function parseLyrics(raw) {
   return { lines, synced: false, offset: 0 };
 }
 
+function appendLyricText(element, text) {
+  let depth = 0;
+  let start = 0;
+  let lastEnd = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "(") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (text[i] === ")" && depth > 0) {
+      depth--;
+      if (depth === 0) {
+        element.appendChild(document.createTextNode(text.slice(lastEnd, start)));
+        const parenthetical = document.createElement("span");
+        parenthetical.className = "lyric-parenthetical";
+        parenthetical.textContent = text.slice(start, i + 1);
+        element.appendChild(parenthetical);
+        lastEnd = i + 1;
+      }
+    }
+  }
+
+  element.appendChild(document.createTextNode(text.slice(lastEnd)));
+}
+
 function renderLyrics(raw) {
   const parsed = raw
     ? parseLyrics(raw)
@@ -216,7 +241,7 @@ function renderLyrics(raw) {
     const p = document.createElement("p");
     p.className = "lyric-line";
     if (!line.text) p.classList.add("lyric-gap");
-    p.textContent = line.text || "\u266A";
+    appendLyricText(p, line.text || "\u266A");
     fragment.appendChild(p);
   });
   lyricsEl.appendChild(fragment);

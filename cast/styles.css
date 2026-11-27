@@ -955,6 +955,10 @@ body.no-lyrics #title {
   color: transparent;
 }
 
+.lyric-parenthetical {
+  color: #86efac;
+}
+
 .lyric-gap {
   color: rgba(212, 175, 55, 0.5);
 }
