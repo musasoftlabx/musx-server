@@ -312,7 +312,7 @@ playerManager.addEventListener(
     const metadata = media.metadata || {};
     const imageUrl = metadata.images?.[0]?.url;
 
-    setText(title, metadata.title, "Unknown Track");
+    setText(title, `${metadata.title}.`, "Unknown Track");
     setText(artist, metadata.artist, "Unknown Artist");
     setText(album, metadata.albumName, "");
     const isSingle =
