@@ -204,7 +204,9 @@ function appendLyricText(element, text) {
     } else if (text[i] === ")" && depth > 0) {
       depth--;
       if (depth === 0) {
-        element.appendChild(document.createTextNode(text.slice(lastEnd, start)));
+        element.appendChild(
+          document.createTextNode(text.slice(lastEnd, start)),
+        );
         const parenthetical = document.createElement("span");
         parenthetical.className = "lyric-parenthetical";
         parenthetical.textContent = text.slice(start, i + 1);
@@ -336,12 +338,12 @@ playerManager.addEventListener(
 
     const metadata = media.metadata || {};
     const imageUrl = metadata.images?.[0]?.url;
+    const pathLength = media.contentUrl.split("/").length === 8 ? 2 : 1;
 
     setText(title, `${metadata.title}.`, "Unknown Track");
     setText(artist, metadata.artist, "Unknown Artist");
     setText(album, metadata.albumName, "");
-    const isSingle =
-      Boolean(metadata.title) && metadata.title === metadata.albumName;
+    const isSingle = pathLength === 7 ? true : false;
     albumChip.textContent = isSingle ? "SINGLE" : "ALBUM";
     album.hidden = isSingle;
 
