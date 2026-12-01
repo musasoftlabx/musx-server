@@ -58,6 +58,7 @@ export default async function init() {
     `CREATE TABLE IF NOT EXISTS "playlists" (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name VARCHAR(30),
+      description TEXT,
       artwork VARCHAR(50),
       createdOn DATETIME,
       modifiedOn DATETIME
