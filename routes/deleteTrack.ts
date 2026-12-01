@@ -15,9 +15,15 @@ export default async function deleteTrack(params: TParams) {
   ).get();
 
   try {
-    await unlink(`./Music/${path}`);
-    await unlink(`./Artwork/${artwork}`);
-    await unlink(`./Waveform/${waveform}`);
+    await unlink(`./Music/${path}`).catch((err) => {
+      if (err.code !== "ENOENT") throw err;
+    });
+    await unlink(`./Artwork/${artwork}`).catch((err) => {
+      if (err.code !== "ENOENT") throw err;
+    });
+    await unlink(`./Waveform/${waveform}`).catch((err) => {
+      if (err.code !== "ENOENT") throw err;
+    });
     DB.exec(`DELETE FROM tracks WHERE id = ${id}`);
     DB.exec(
       `INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, DateTime('now'))`,
