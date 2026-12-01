@@ -4,7 +4,8 @@ import subProcess from "child_process";
 
 export default async function init() {
   DB.exec("PRAGMA timezone = 'Africa/Nairobi';");
-  DB.exec("PRAGMA journal_mode = WAL;");
+  //DB.exec("PRAGMA journal_mode = WAL;");
+  DB.exec("PRAGMA journal_mode = DELETE;");
   //DB.exec("PRAGMA busy_timeout = 5000;");
   // const journalMode = DB.query<{ journal_mode: string }, []>(
   //   "PRAGMA journal_mode = WAL;",
