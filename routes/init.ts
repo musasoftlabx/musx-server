@@ -4,6 +4,13 @@ import subProcess from "child_process";
 
 export default async function init() {
   DB.exec("PRAGMA timezone = 'Africa/Nairobi';");
+  DB.exec("PRAGMA journal_mode = WAL;");
+  // const journalMode = DB.query<{ journal_mode: string }, []>(
+  //   "PRAGMA journal_mode = WAL;",
+  // ).get();
+  // if (journalMode?.journal_mode.toLowerCase() !== "wal") {
+  //   throw new Error("Failed to enable SQLite WAL journal mode");
+  // }
 
   DB.exec(
     `CREATE TABLE IF NOT EXISTS tracks (
@@ -31,7 +38,7 @@ export default async function init() {
       waveform VARCHAR(255),
       palette VARCHAR(255),
       lyrics TEXT
-    )`
+    )`,
   );
 
   DB.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idxPath ON tracks (path)`);
@@ -42,7 +49,7 @@ export default async function init() {
     trackId INTEGER,
     playedOn DATETIME,
     FOREIGN KEY ("trackId") REFERENCES "tracks" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-  )`
+  )`,
   );
 
   DB.exec(
@@ -52,7 +59,7 @@ export default async function init() {
       artwork VARCHAR(50),
       createdOn DATETIME,
       modifiedOn DATETIME
-    )`
+    )`,
   );
 
   DB.exec(
@@ -65,7 +72,7 @@ export default async function init() {
       addedOn DATETIME,
       FOREIGN KEY ("playlistId") REFERENCES "playlists" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
       FOREIGN KEY ("trackId") REFERENCES "tracks" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-    )`
+    )`,
   );
 
   DB.exec(
@@ -75,7 +82,7 @@ export default async function init() {
       operation VARCHAR(20),
       error TEXT,
       scannedOn DATETIME
-    )`
+    )`,
   );
 
   DB.exec(
@@ -85,7 +92,7 @@ export default async function init() {
       title VARCHAR (255),
       artists VARCHAR(255),
       deletedOn DATETIME
-    )`
+    )`,
   );
 
   DB.exec(
@@ -93,7 +100,7 @@ export default async function init() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       query VARCHAR(100),
       searchedOn DATETIME
-    )`
+    )`,
   );
 
   DB.exec(
@@ -104,7 +111,7 @@ export default async function init() {
       alteredBy VARCHAR(20),
       alteredOn DATETIME,
       FOREIGN KEY ("trackId") REFERENCES "tracks" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-    )`
+    )`,
   );
 
   //DB.exec(`ALTER TABLE playlistTracks ADD COLUMN position INTEGER`);
@@ -123,7 +130,7 @@ export default async function init() {
           console.log(`stdout: ${stdout.toString()}`);
           console.log(`stderr: ${stderr.toString() || "No err"}`);
         }
-      }
+      },
     );
 
   !existsSync("./Waveform") &&
@@ -135,7 +142,7 @@ export default async function init() {
           console.log(`stdout: ${stdout.toString()}`);
           console.log(`stderr: ${stderr.toString() || "No err"}`);
         }
-      }
+      },
     );
 
   //DB.query(`DROP TABLE IF EXISTS searchHistory`).run();

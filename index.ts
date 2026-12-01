@@ -63,8 +63,6 @@ export const tracksTableColumns = `path, syncDate, title, album, albumArtist, ar
 export const playlistTableColumns = `${tracksTableColumns}, startsAt, endsAt, addedOn`;
 export const dateTime = dayjs().format("YYYY-MM-DD HH:mm:ss");
 
-//DB.exec("PRAGMA journal_mode = WAL;");
-
 const scanner = () =>
   `<html lang='en'>
     <head>
