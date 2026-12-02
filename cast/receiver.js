@@ -38,6 +38,7 @@ let lyricLines = [];
 let lyricsSynced = false;
 let lyricsOffset = 0;
 let activeLyricIndex = -1;
+let lyricTimer = null;
 
 playerManager.setPlaybackConfig(playbackConfig);
 observeMarquee(artist, artistMarquee);
@@ -117,6 +118,16 @@ function updatePlaybackState(state) {
   }
 
   if (logs) logs.textContent = JSON.stringify(state);
+
+  if (state.type === events.PLAYING) {
+    syncLyrics(playerManager.getCurrentTimeSec());
+  } else if (
+    state.type === events.PAUSE ||
+    state.type === events.MEDIA_FINISHED ||
+    (state.type === events.BUFFERING && state.isBuffering)
+  ) {
+    clearLyricTimer();
+  }
 
   switch (state.type) {
     case events.PLAYING:
@@ -228,6 +239,7 @@ function renderLyrics(raw) {
   lyricsSynced = parsed.synced;
   lyricsOffset = parsed.offset;
   activeLyricIndex = -1;
+  clearLyricTimer();
 
   lyricsEl.replaceChildren();
   lyricsEl.style.transform = "translateY(0)";
@@ -255,6 +267,32 @@ function renderLyrics(raw) {
   if (lyricsSynced) syncLyrics(playerManager.getCurrentTimeSec());
 }
 
+function clearLyricTimer() {
+  if (lyricTimer === null) return;
+  clearTimeout(lyricTimer);
+  lyricTimer = null;
+}
+
+// TIME_UPDATE is too coarse for line changes, so wake up exactly when the next
+// line is due. Each TIME_UPDATE re-arms the timer, correcting any drift.
+function scheduleNextLyric(time) {
+  clearLyricTimer();
+  const next = lyricLines[activeLyricIndex + 1];
+  if (
+    !next ||
+    playerManager.getPlayerState() !==
+      cast.framework.messages.PlayerState.PLAYING
+  ) {
+    return;
+  }
+  const rate = playerManager.getPlaybackRate?.() || 1;
+  const delay = Math.max(0, ((next.time - time) / rate) * 1000);
+  lyricTimer = setTimeout(() => {
+    lyricTimer = null;
+    syncLyrics(playerManager.getCurrentTimeSec());
+  }, delay);
+}
+
 function syncLyrics(currentTime) {
   if (!lyricsSynced || !lyricLines.length) return;
 
@@ -265,7 +303,10 @@ function syncLyrics(currentTime) {
     else break;
   }
 
-  if (index === activeLyricIndex) return;
+  if (index === activeLyricIndex) {
+    scheduleNextLyric(time);
+    return;
+  }
 
   const nodes = lyricsEl.children;
   nodes[activeLyricIndex]?.classList.remove("active");
@@ -283,6 +324,7 @@ function syncLyrics(currentTime) {
   const offsetY =
     target.offsetTop - viewport.clientHeight / 2 + target.offsetHeight / 2;
   lyricsEl.style.transform = `translateY(${-Math.max(0, offsetY)}px)`;
+  scheduleNextLyric(time);
 }
 
 artwork.addEventListener("error", () => {

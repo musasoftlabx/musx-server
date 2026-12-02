@@ -11,7 +11,7 @@ export default async function addPlaylistTrack(params: AddPlaylistTrack) {
   } = params;
 
   const tracksCount = DB.query(
-    `SELECT MAX(position) FROM playlistTracks WHERE playlistId = ${playlistId}`
+    `SELECT MAX(position) FROM playlistTracks WHERE playlistId = ${playlistId}`,
   ).values();
 
   const position = Number(tracksCount[0][0]) + 1;
@@ -19,9 +19,15 @@ export default async function addPlaylistTrack(params: AddPlaylistTrack) {
   try {
     return DB.run(
       `INSERT INTO playlistTracks
-       VALUES (NULL, ${playlistId}, ${trackId}, ${position}, ${
-        startsAt ?? null
-      }, ${endsAt ?? null}, DateTime('now'))`
+       VALUES (
+        NULL, 
+        ${playlistId},
+        ${trackId},
+        ${position},
+        ${startsAt ?? null},
+        ${endsAt ?? null},
+        DateTime('now')
+      )`,
     );
   } catch (err) {
     set.status = 502;

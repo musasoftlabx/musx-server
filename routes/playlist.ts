@@ -11,7 +11,7 @@ export default function playlist(params: TParams) {
   try {
     return DB.query(
       `SELECT
-        tracks.id id,
+        tracks.id id, playlistTracks.id AS playlistTrackId,
         ('${AUDIO_URL}' || path) AS url,
         path, syncDate, title, album, albumArtist, artists, genre, year, track, rating, plays, bitrate, size, duration, format, channels, channelLayout, sampleRate, encoder, position,
         ('${ARTWORK_URL}' || artwork) AS artwork,

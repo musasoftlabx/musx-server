@@ -95,7 +95,9 @@ function receiver() {
   const body = element();
   const resizers: (() => void)[] = [];
   const observations: { node: ReturnType<typeof element>; box?: string }[] = [];
-  const state = { items: [] as QueueItem[], currentIndex: 0, playerState: "IDLE" };
+  const state = { items: [] as QueueItem[], currentIndex: 0, playerState: "IDLE", time: 0 };
+  const timers = new Map<number, { callback: () => void; delay: number }>();
+  let nextTimer = 1;
   const queue = {
     getItems: () => state.items,
     getCurrentItem: () => state.items[state.currentIndex],
@@ -106,7 +108,7 @@ function receiver() {
     setSupportedMediaCommands() {},
     getMediaInformation: () => media,
     getPlayerState: () => state.playerState,
-    getCurrentTimeSec: () => 0,
+    getCurrentTimeSec: () => state.time,
     getQueueManager: () => queue,
     addEventListener(type: string, listener: (event: { type: string }) => void) {
       listeners.set(type, [...(listeners.get(type) ?? []), listener]);
@@ -115,6 +117,12 @@ function receiver() {
   const context = { getPlayerManager: () => playerManager, start() {} };
   const sandbox = {
     URL,
+    setTimeout(callback: () => void, delay: number) {
+      const id = nextTimer++;
+      timers.set(id, { callback, delay });
+      return id;
+    },
+    clearTimeout: (id: number) => timers.delete(id),
     fetch: async () => ({ text: async () => "Not Found" }),
     ResizeObserver: class {
       constructor(callback: () => void) {
@@ -169,6 +177,12 @@ function receiver() {
     nodes,
     body,
     state,
+    timers,
+    runTimers() {
+      const due = [...timers.values()];
+      timers.clear();
+      due.forEach((timer) => timer.callback());
+    },
     observations,
     setMedia: (metadata: MediaInformation["metadata"]) => {
       media = { contentUrl: "https://receiver.test/track.mp3", metadata };
@@ -207,6 +221,31 @@ test("renders parenthesized lyrics safely in synced and unsynced lines", () => {
     ]);
     expect(line.children.some((child) => child.textContent.includes("<img>"))).toBe(true);
   }
+});
+
+test("advances synced lyrics exactly when the next line is due", () => {
+  const app = receiver();
+  app.start();
+  app.state.playerState = "PLAYING";
+  app.state.time = 1.5;
+  app.renderLyrics("[offset:+250]\n[00:01.00]First\n[00:02.00]Second");
+  const lines = app.nodes.get("lyrics")!.children as unknown as ReturnType<typeof element>[];
+  expect(lines[0].classList.contains("active")).toBe(true);
+  expect([...app.timers.values()].map((timer) => timer.delay)).toEqual([250]);
+
+  app.state.time = 1.75;
+  app.runTimers();
+  expect(lines[1].classList.contains("active")).toBe(true);
+  expect(lines[0].classList.contains("past")).toBe(true);
+  expect(app.timers.size).toBe(0);
+
+  app.state.time = 0.5;
+  app.renderLyrics("[00:01.00]First\n[00:02.00]Second");
+  expect(app.timers.size).toBe(1);
+  app.emit("pause");
+  expect(app.timers.size).toBe(0);
+  app.emit("playing");
+  expect([...app.timers.values()].map((timer) => timer.delay)).toEqual([500]);
 });
 
 test("leaves unmatched parentheses unchanged and preserves empty lyric gaps", () => {

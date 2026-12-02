@@ -70,6 +70,7 @@ export default async function init() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       playlistId INTEGER,
       trackId INTEGER,
+      position INTEGER,
       startsAt DOUBLE,
       endsAt DOUBLE,
       addedOn DATETIME,
