@@ -2,6 +2,7 @@ import { DB } from "..";
 import { execSync } from "child_process";
 import { existsSync } from "fs";
 import { paths } from "../utils/getStoredPaths";
+import dayjs from "dayjs";
 
 export default async function* () {
   let count = 0;
@@ -17,12 +18,12 @@ export default async function* () {
     // ? Execute ffmpeg to construct waveform
     if (!existsSync(waveformPath)) {
       count++;
-      yield `${count}. ${path} \n`; // ? Send an output to client to show file being probed.
-      console.log(`${count}. ${path}`);
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}. ${path} \n`; // ? Send an output to client to show file being probed.
+      console.log(`[${dayjs().format("HH:mm:ss")}] ${count}. ${path}`);
 
       // try {
       //   execSync(
-      //     `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+      //     `ffmpeg -v error -hide_banner -n ostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
       //   );
       // } catch (err) {
       //   if (err instanceof Error) {
