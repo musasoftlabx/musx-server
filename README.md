@@ -72,8 +72,7 @@ their messages in `scanErrors`. Cancellation stops active workers and removes
 their temporary files before releasing the scan lock.
 
 The `.waveform-scan.lock` directory prevents overlapping waveform scans across
-server workers sharing a working directory; conflicting requests receive HTTP
-409. After a process crash, confirm no waveform scan is active before removing
+server workers sharing a working directory; conflicting requests receive HTTP 409. After a process crash, confirm no waveform scan is active before removing
 the stale empty lock with `rmdir .waveform-scan.lock`. A crash may leave hidden
 `.waveform-*` temporary images; these are not treated as completed outputs.
 
@@ -83,3 +82,7 @@ Run waveform regression tests with `bun test routes/scan-waveforms.test.ts`.
 11:43:00 - 16200files
 11:50:50 - 27113files
 1:22:00 - artwork scan complete
+
+### Symbolic link
+
+> ln -s /mnt/d/musx/muzix.db /media/muzix.db

@@ -32,6 +32,9 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 *.db
+*.db-shm
+*.db-wal
+
 
 # vercel
 .vercel
