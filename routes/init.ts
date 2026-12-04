@@ -4,7 +4,7 @@ import subProcess from "child_process";
 
 export default async function init() {
   DB.exec("PRAGMA timezone = 'Africa/Nairobi';");
-  DB.exec("PRAGMA journal_mode = DELETE;"); //WAL DELETE
+  DB.exec("PRAGMA journal_mode = WAL;"); //WAL DELETE
   DB.exec("PRAGMA synchronous = NORMAL;");
   DB.exec("PRAGMA cache_size = -64000;");
   DB.exec("PRAGMA busy_timeout = 5000;");
