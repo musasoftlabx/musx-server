@@ -43,7 +43,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
         yield `${count}. ${path}`; // ? Send an output to client to show file being probed.
 
         execSync(
-          `ffmpeg -v error -hide_banner -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
         );
       } catch (err) {
         if (err instanceof Error) {
