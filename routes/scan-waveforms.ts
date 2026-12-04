@@ -18,21 +18,20 @@ export default async function* () {
     if (!existsSync(waveformPath)) {
       count++;
       yield `${count}. ${path}`; // ? Send an output to client to show file being probed.
-      console.log(`${count}. ${path}`);
 
-      // try {
-      //   execSync(
-      //     `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
-      //   );
-      // } catch (err) {
-      //   if (err instanceof Error) {
-      //     DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
-      //       path,
-      //       "WAVEFORM_EXTRACTION",
-      //       null,
-      //     ]);
-      //   }
-      // }
+      try {
+        execSync(
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+        );
+      } catch (err) {
+        if (err instanceof Error) {
+          DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
+            path,
+            "WAVEFORM_EXTRACTION",
+            null,
+          ]);
+        }
+      }
     }
   }
 }
