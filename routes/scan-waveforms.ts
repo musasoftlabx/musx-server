@@ -22,7 +22,7 @@ export default async function* () {
 
       try {
         execSync(
-          `ffmpeg -v error -hide_banner -n ostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
         );
       } catch (err) {
         if (err instanceof Error) {
