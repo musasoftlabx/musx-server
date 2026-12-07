@@ -467,7 +467,7 @@ playerManager.addEventListener(
 // Waveform image used as a mask: grey base layer + colored progress layer
 function updateWaveform(media) {
   const url = media?.customData?.waveform;
-  logs.textContent = JSON.stringify(url);
+  logs.textContent = "logs:" + JSON.stringify(url);
   const color = media?.customData?.palette?.[3];
   const hasWaveform = typeof url === "string" && url.length > 0;
   progressTrack.classList.toggle("no-waveform", !hasWaveform);
