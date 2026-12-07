@@ -90,6 +90,10 @@ const scanner = () =>
 
 const app = new Elysia()
   .use(html({ contentType: "text/html" }))
+  // The Cast receiver is served from a different origin (port 443) and fetches this API
+  .onAfterHandle({ as: "global" }, ({ set }) => {
+    set.headers["Access-Control-Allow-Origin"] = "*";
+  })
   .get("/html", () => scanner())
   .get("/scanner", () => Bun.file("scanner.tsx"))
   .get("/scan", scan)
