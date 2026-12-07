@@ -475,7 +475,10 @@ async function updateWaveform(media) {
   // Fall back to the API when the sender didn't include waveform data
   if (!data.waveform && id != null) {
     try {
-      const response = await fetch(`${API_BASE}:3000/trackMetadata/${id}`);
+      //const response = await fetch(`${API_BASE}:3000/trackMetadata/${id}`);
+      const response = await fetch(
+        `https://musasoftlabs:3000/trackMetadata/57`,
+      );
       if (response.ok) {
         data = await response.json();
         logs.textContent = "ok: " + JSON.stringify(data);
