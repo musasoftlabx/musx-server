@@ -465,30 +465,32 @@ playerManager.addEventListener(
 );
 
 // Waveform image used as a mask: grey base layer + colored progress layer
-function updateWaveform(media) {
+async function updateWaveform(media) {
   logs.textContent = "logs: " + JSON.stringify(media);
   //fetch(`${API_BASE}:3000/trackMetadata/1`)
-  fetch(`https://musasoftlabs.com:3000/trackMetadata/1`).then((data) => {
-    logs.textContent = "logs: "; //+ JSON.stringify(data);
-    // if (!data || data.error) {
-    //   return;
-    // }
+  const response = await fetch(
+    `https://musasoftlabs.com:3000/trackMetadata/51`,
+  );
+  const data = await response.json();
+  logs.textContent = "logs: " + JSON.stringify(data);
+  // if (!data || data.error) {
+  //   return;
+  // }
 
-    // const url = media?.customData?.waveform;
-    // logs.textContent = JSON.stringify(media?.customData ?? data);
-    // const color = data.palette[3];
-    // const hasWaveform = typeof url === "string" && url.length > 0;
-    // progressTrack.classList.toggle("no-waveform", !hasWaveform);
-    // progressTrack.style.setProperty(
-    //   "--waveform-url",
-    //   hasWaveform ? `url("${url.replace(/"/g, "%22")}")` : "none",
-    // );
-    // progressTrack.style.setProperty(
-    //   "--waveform-color",
-    //   typeof color === "string" && color ? color : "#f9a8d4",
-    // );
-    // syncWaveformWidth();
-  });
+  // const url = media?.customData?.waveform;
+  // logs.textContent = JSON.stringify(media?.customData ?? data);
+  // const color = data.palette[3];
+  // const hasWaveform = typeof url === "string" && url.length > 0;
+  // progressTrack.classList.toggle("no-waveform", !hasWaveform);
+  // progressTrack.style.setProperty(
+  //   "--waveform-url",
+  //   hasWaveform ? `url("${url.replace(/"/g, "%22")}")` : "none",
+  // );
+  // progressTrack.style.setProperty(
+  //   "--waveform-color",
+  //   typeof color === "string" && color ? color : "#f9a8d4",
+  // );
+  // syncWaveformWidth();
 }
 
 function syncWaveformWidth() {
