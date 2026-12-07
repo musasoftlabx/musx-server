@@ -624,9 +624,9 @@ body.no-lyrics #title {
   font-family: "Rubik Bold", sans-serif;
   opacity: 0.5;
   font-size: 1em;
-  letter-spacing: 0.8em;
+  letter-spacing: 0.2em;
   margin-top: -1.7em;
-  margin-left: 3em;
+  margin-left: 2.5em;
   transform: scaleY(0.7);
   background: linear-gradient(to right, #ffffff, #995cda);
   -webkit-background-clip: text;
