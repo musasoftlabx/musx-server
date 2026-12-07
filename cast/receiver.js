@@ -477,7 +477,7 @@ async function updateWaveform(media) {
     try {
       //const response = await fetch(`${API_BASE}:3000/trackMetadata/${id}`);
       const response = await fetch(
-        `https://musasoftlabs:3000/trackMetadata/57`,
+        `https://musasoftlabs.com:3000/trackMetadata/57`,
       );
       if (response.ok) {
         data = await response.json();
