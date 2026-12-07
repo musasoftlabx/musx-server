@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import rgbHex from "rgb-hex";
 
 import { paths } from "../utils/getStoredPaths";
+import dayjs from "dayjs";
 
 const ColorThief = require("colorthief");
 
@@ -24,7 +25,6 @@ function hasCode(error: unknown, code: string) {
   return error instanceof Error && "code" in error && error.code === code;
 }
 
-//export default async function* (params: Pick<Context, "set">) {
 export default async function* ({ set }: Pick<Context, "set">) {
   let count = 0;
   const musicDirectory = "./Music";
@@ -49,13 +49,13 @@ export default async function* ({ set }: Pick<Context, "set">) {
     const artworkPath = `./Artwork/${artwork}`;
 
     // ? Execute ffmpeg to extract artwork
-    if (!existsSync(artworkPath))
-      try {
-        count++;
-        yield `${count}. ${path}`; // ? Send an output to client to show file being probed.
+    if (!existsSync(artworkPath)) {
+      count++;
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
 
+      try {
         execSync(
-          `ffmpeg -v error -hide_banner -y -i "${trackPath}" -an -vcodec copy "${artworkPath}"`,
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -an -vcodec copy "${artworkPath}"`,
         );
 
         DB.query<SQLQueryBindings, {}>(
@@ -65,9 +65,10 @@ export default async function* ({ set }: Pick<Context, "set">) {
         if (err instanceof Error)
           DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
             path,
-            "IMAGE_EXTRACTION",
-            null,
+            "ARTWORK_EXTRACTION",
+            err.message,
           ]);
       }
+    }
   }
 }

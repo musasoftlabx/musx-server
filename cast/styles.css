@@ -9,7 +9,7 @@
   font-family: "JetBrains Mono Bold";
   src: url("./fonts/JetBrainsMono-Bold.ttf") format("truetype");
   font-style: normal;
-  font-weight: 700;
+  font-weight: bold;
 }
 
 @font-face {
@@ -23,7 +23,7 @@
   font-family: "Rubik Bold";
   src: url("./fonts/Rubik-Bold.ttf") format("truetype");
   font-style: normal;
-  font-weight: 700;
+  font-weight: bold;
 }
 
 @font-face {
@@ -67,7 +67,7 @@
   font-family: "Jura-Bold";
   src: url("./fonts/Jura-Bold.ttf") format("truetype");
   font-style: normal;
-  font-weight: 700;
+  font-weight: bold;
 }
 
 :root {
@@ -565,9 +565,8 @@ body:not(.no-lyrics) .artist-icon {
 }
 
 #title {
-  font-family: "JetBrainsMono-Bold", sans-serif;
+  font-family: "Jura-Bold", sans-serif;
   font-size: clamp(36px, 2.8vw, 92px);
-  font-weight: bold;
   line-height: 1.3;
   letter-spacing: 0.15em;
   background: linear-gradient(105deg, #e6ce81, #d6afea 85%);
@@ -579,7 +578,6 @@ body:not(.no-lyrics) .artist-icon {
 }
 
 body.no-lyrics #title {
-  font-family: "JetBrainsMono-Bold", sans-serif;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
@@ -950,7 +948,7 @@ body.no-lyrics #title {
 
 .lyric-line.active {
   color: var(--white);
-  transform: scale(1.04);
+  transform: scale(0.05);
   font-weight: 700;
   text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
   background: linear-gradient(105deg, #e6ce81, #d6afea 85%);
@@ -1027,7 +1025,6 @@ body:not(.no-lyrics) .title-marquee {
 body:not(.no-lyrics) #title {
   width: max-content;
   white-space: nowrap;
-  font-family: "Jura-Bold", sans-serif;
   font-size: 24px;
   margin: 0;
   margin-left: -2px;
@@ -1094,18 +1091,18 @@ body:not(.no-lyrics) .footer {
 
 .playback-status {
   text-align: center;
-  color: var(--gold);
+  color: #fffb79;
   font-size: 11px;
   font-family: "Jura-Light", sans-serif;
   letter-spacing: 10px;
-  background: linear-gradient(to right, var(--gold), #d8b4f9);
+  background: linear-gradient(to right, #fffb79, #d8b4f9);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .eyebrow {
-  color: var(--gold);
+  color: #fffb79;
   font-size: 11px;
 }
 

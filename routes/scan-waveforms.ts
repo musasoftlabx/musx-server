@@ -18,7 +18,7 @@ export default async function* () {
     // ? Execute ffmpeg to construct waveform
     if (!existsSync(waveformPath)) {
       count++;
-      yield `[${dayjs().format("HH:mm:ss")}] ${count}. ${path} \n`; // ? Send an output to client to show file being probed.
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
 
       try {
         execSync(
@@ -29,7 +29,7 @@ export default async function* () {
           DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
             path,
             "WAVEFORM_EXTRACTION",
-            null,
+            err.message,
           ]);
         }
       }
