@@ -492,7 +492,7 @@ function syncWaveformWidth() {
   );
 }
 
-window.addEventListener("resize", syncWaveformWidth);
+//window.addEventListener("resize", syncWaveformWidth);
 
 // Progress updates
 playerManager.addEventListener(
