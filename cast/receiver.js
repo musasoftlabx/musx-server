@@ -466,13 +466,13 @@ playerManager.addEventListener(
 
 // Waveform image used as a mask: grey base layer + colored progress layer
 async function updateWaveform(media) {
-  logs.textContent = "logs: " + JSON.stringify(media);
+  //logs.textContent = "logs: " + JSON.stringify(media);
   //fetch(`${API_BASE}:3000/trackMetadata/1`)
   const response = await fetch(
     `https://musasoftlabs.com:3000/trackMetadata/51`,
   );
-  const data = await response.text();
-  logs.textContent = "logs: "; // + JSON.stringify(data);
+  //const data = await response.text();
+  logs.textContent = "logs: " + JSON.stringify(response);
   // if (!data || data.error) {
   //   return;
   // }
