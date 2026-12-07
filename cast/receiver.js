@@ -480,12 +480,12 @@ async function updateWaveform(media) {
       );
       if (response.ok) {
         data = await response.json();
-        logs.textContent = "logs: " + JSON.stringify(data);
+        logs.textContent = "ok: " + JSON.stringify(data);
       } else {
-        logs.textContent = "logs: Failed to fetch track metadata";
+        logs.textContent = "not ok: Failed to fetch track metadata";
       }
     } catch (error) {
-      logs.textContent = "logs: " + JSON.stringify(error);
+      logs.textContent = "error: " + JSON.stringify(error);
       console.warn("Failed to fetch track metadata:", error);
     }
   }
