@@ -467,16 +467,6 @@ playerManager.addEventListener(
 // Waveform image used as a mask: grey base layer + colored progress layer
 async function updateWaveform(media) {
   const key = currentMediaKey;
-  const id = media?.contentId.split(":")[1];
-  let data = {};
-
-  try {
-    const response = await fetch(`${API_BASE}:3000/trackMetadata/${id}`);
-    if (response.ok) data = await response.json();
-  } catch (error) {
-    logs.textContent = "error: " + JSON.stringify(error.message);
-  }
-
   if (key !== currentMediaKey) return;
 
   const waveformUrl = `${API_BASE}/Waveform/${media?.contentUrl
