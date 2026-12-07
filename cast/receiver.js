@@ -472,7 +472,7 @@ async function updateWaveform(media) {
     `https://musasoftlabs.com:3000/trackMetadata/51`,
   );
   const data = await response.text();
-  logs.textContent = "logs: " + JSON.stringify(data);
+  logs.textContent = "logs: "; // + JSON.stringify(data);
   // if (!data || data.error) {
   //   return;
   // }
