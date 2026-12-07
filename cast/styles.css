@@ -1077,16 +1077,53 @@ body:not(.no-lyrics) .footer {
 }
 
 .progress-track {
-  height: 4px;
+  --track-width: 0px;
+  --waveform-color: #f9a8d4;
+  position: relative;
+  height: 44px;
   flex: 1;
+  min-width: 0;
+}
+
+.progress-track.no-waveform {
+  height: 4px;
   background: #333333;
-  border-radius: 50%;
+  border-radius: 2px;
   overflow: hidden;
 }
 
+#waveform,
 #progress {
-  height: 100%;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  -webkit-mask-image: var(--waveform-url);
+  mask-image: var(--waveform-url);
+  -webkit-mask-size: var(--track-width) 100%;
+  mask-size: var(--track-width) 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+#waveform {
+  right: 0;
+  background: rgba(255, 255, 255, 0.33);
+}
+
+#progress {
   width: 0%;
+  overflow: hidden;
+  background: var(--waveform-color);
+}
+
+.progress-track.no-waveform #waveform {
+  display: none;
+}
+
+.progress-track.no-waveform #progress {
+  -webkit-mask-image: none;
+  mask-image: none;
   background: linear-gradient(to right, var(--gold), var(--purple));
 }
 

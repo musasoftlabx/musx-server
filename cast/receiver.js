@@ -11,6 +11,7 @@ const artist = document.getElementById("artist");
 const album = document.getElementById("album");
 const albumChip = document.getElementById("albumChip");
 const progress = document.getElementById("progress");
+const progressTrack = document.getElementById("progressTrack");
 const elapsed = document.getElementById("elapsed");
 const total = document.getElementById("total");
 const playbackState = document.getElementById("playbackState");
@@ -397,6 +398,7 @@ playerManager.addEventListener(
     const key = media.contentId || media.contentUrl || metadata.title;
     if (key !== currentMediaKey) {
       currentMediaKey = key;
+      updateWaveform(media);
       renderLyrics(null);
       fetch(media?.contentUrl.replace(".mp3", ".lrc"))
         .then((res) => res.text())
@@ -462,6 +464,32 @@ playerManager.addEventListener(
   cast.framework.events.EventType.MEDIA_FINISHED,
   (state) => updatePlaybackState(state),
 );
+
+// Waveform image used as a mask: grey base layer + colored progress layer
+function updateWaveform(media) {
+  const url = media?.customData?.waveform;
+  const color = media?.customData?.palette?.[3];
+  const hasWaveform = typeof url === "string" && url.length > 0;
+  progressTrack.classList.toggle("no-waveform", !hasWaveform);
+  progressTrack.style.setProperty(
+    "--waveform-url",
+    hasWaveform ? `url("${url.replace(/"/g, "%22")}")` : "none",
+  );
+  progressTrack.style.setProperty(
+    "--waveform-color",
+    typeof color === "string" && color ? color : "#f9a8d4",
+  );
+  syncWaveformWidth();
+}
+
+function syncWaveformWidth() {
+  progressTrack.style.setProperty(
+    "--track-width",
+    `${progressTrack.clientWidth}px`,
+  );
+}
+
+window.addEventListener("resize", syncWaveformWidth);
 
 // Progress updates
 playerManager.addEventListener(
