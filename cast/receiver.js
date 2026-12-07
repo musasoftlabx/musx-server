@@ -484,12 +484,10 @@ async function updateWaveform(media) {
     .replace(/[^a-zA-Z0-9]/g, "_")
     .replace(/\_(mp3|flac|aac|m4a)$/, ".png")}`;
 
-  logs.textContent = "waveformUrl: " + waveformUrl;
-
   progressTrack.classList.toggle("no-waveform", !waveformUrl);
   progressTrack.style.setProperty(
     "--waveform-url",
-    waveformUrl ? `url("${waveformUrl.replace(/"/g, "%22")}")` : "none",
+    waveformUrl ? `url("${waveformUrl}")` : "none",
   );
   progressTrack.style.setProperty("--waveform-color", "#f9a8d4");
   syncWaveformWidth();
