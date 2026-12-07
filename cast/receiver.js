@@ -467,7 +467,7 @@ playerManager.addEventListener(
 // Waveform image used as a mask: grey base layer + colored progress layer
 async function updateWaveform(media) {
   const key = currentMediaKey;
-  const id = media?.customData?.id;
+  const id = media?.contentId.split(":")[1];
   let data = media?.customData ?? {};
 
   logs.textContent = "logs: " + id;
@@ -480,12 +480,12 @@ async function updateWaveform(media) {
       );
       if (response.ok) {
         data = await response.json();
-        //logs.textContent = "logs: " + JSON.stringify(data);
+        logs.textContent = "logs: " + JSON.stringify(data);
       } else {
-        //logs.textContent = "logs: Failed to fetch track metadata";
+        logs.textContent = "logs: Failed to fetch track metadata";
       }
     } catch (error) {
-      //logs.textContent = "logs: " + JSON.stringify(error);
+      logs.textContent = "logs: " + JSON.stringify(error);
       console.warn("Failed to fetch track metadata:", error);
     }
   }
