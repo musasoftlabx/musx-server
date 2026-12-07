@@ -474,7 +474,7 @@ async function updateWaveform(media) {
     .replace(/[^a-zA-Z0-9]/g, "_")
     .replace(/\_(mp3|flac|aac|m4a)$/, ".png")}`;
 
-  progressTrack.classList.toggle("no-waveform", waveformUrl);
+  progressTrack.classList.toggle("no-waveform", !waveformUrl);
   progressTrack.style.setProperty(
     "--waveform-url",
     waveformUrl ? `url("${waveformUrl}")` : "none",
