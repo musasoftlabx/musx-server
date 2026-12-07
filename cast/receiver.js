@@ -470,6 +470,8 @@ async function updateWaveform(media) {
   const id = media?.customData?.id;
   let data = media?.customData ?? {};
 
+  logs.textContent = "logs: " + id;
+
   // Fall back to the API when the sender didn't include waveform data
   if (!data.waveform && id != null) {
     try {
@@ -478,12 +480,12 @@ async function updateWaveform(media) {
       );
       if (response.ok) {
         data = await response.json();
-        logs.textContent = "logs: " + JSON.stringify(data);
+        //logs.textContent = "logs: " + JSON.stringify(data);
       } else {
-        logs.textContent = "logs: Failed to fetch track metadata";
+        //logs.textContent = "logs: Failed to fetch track metadata";
       }
     } catch (error) {
-      logs.textContent = "logs: " + JSON.stringify(error);
+      //logs.textContent = "logs: " + JSON.stringify(error);
       console.warn("Failed to fetch track metadata:", error);
     }
   }
