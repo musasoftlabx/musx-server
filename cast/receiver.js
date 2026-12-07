@@ -12,6 +12,8 @@ const album = document.getElementById("album");
 const albumChip = document.getElementById("albumChip");
 const progress = document.getElementById("progress");
 const progressTrack = document.getElementById("progressTrack");
+const waveformImg = document.getElementById("waveformImg");
+const progressImg = document.getElementById("progressImg");
 const elapsed = document.getElementById("elapsed");
 const total = document.getElementById("total");
 const playbackState = document.getElementById("playbackState");
@@ -464,22 +466,22 @@ playerManager.addEventListener(
   (state) => updatePlaybackState(state),
 );
 
-// Waveform image used as a mask: grey base layer + colored progress layer
+// Waveform image: dim base layer + full-opacity layer clipped to the progress
 async function updateWaveform(media) {
-  const key = currentMediaKey;
-  if (key !== currentMediaKey) return;
-
   const waveformUrl = `${API_BASE}/Waveform/${media?.contentUrl
     .replace(`${API_BASE}/Music/`, "")
     .replace(/[^a-zA-Z0-9]/g, "_")
     .replace(/\_(mp3|flac|aac|m4a)$/, ".png")}`;
 
-  progressTrack.classList.toggle("no-waveform", !waveformUrl);
-  progressTrack.style.setProperty(
-    "--waveform-url",
-    waveformUrl ? `url("${waveformUrl}")` : "none",
-  );
-  progressTrack.style.setProperty("--waveform-color", "#f9a8d4");
+  // Fall back to the plain bar if the image can't be loaded
+  progressTrack.classList.add("no-waveform");
+  waveformImg.onload = () => {
+    progressTrack.classList.remove("no-waveform");
+    syncWaveformWidth();
+  };
+  waveformImg.onerror = () => progressTrack.classList.add("no-waveform");
+  waveformImg.src = waveformUrl;
+  progressImg.src = waveformUrl;
   syncWaveformWidth();
 }
 

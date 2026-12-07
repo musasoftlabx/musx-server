@@ -1098,32 +1098,36 @@ body:not(.no-lyrics) .footer {
   top: 0;
   bottom: 0;
   left: 0;
-  -webkit-mask-image: var(--waveform-url);
-  mask-image: var(--waveform-url);
-  -webkit-mask-size: var(--track-width) 100%;
-  mask-size: var(--track-width) 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
 }
 
 #waveform {
   right: 0;
-  background: rgba(255, 255, 255, 0.33);
+}
+
+#waveform img,
+#progress img {
+  display: block;
+  height: 100%;
+  width: var(--track-width);
+  max-width: none;
+}
+
+#waveform img {
+  opacity: 0.35;
 }
 
 #progress {
   width: 0%;
   overflow: hidden;
-  background: var(--waveform-color);
+  background: transparent;
 }
 
-.progress-track.no-waveform #waveform {
+.progress-track.no-waveform #waveform,
+.progress-track.no-waveform #progress img {
   display: none;
 }
 
 .progress-track.no-waveform #progress {
-  -webkit-mask-image: none;
-  mask-image: none;
   background: linear-gradient(to right, var(--gold), var(--purple));
 }
 
