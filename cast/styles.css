@@ -948,7 +948,8 @@ body.no-lyrics #title {
 
 .lyric-line.active {
   color: var(--white);
-  transform: scale(1.01);
+  transform: scale(1.04);
+  letter-spacing: 0.5px;
   font-weight: 700;
   text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
   background: linear-gradient(105deg, #e6ce81, #d6afea 85%);
