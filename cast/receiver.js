@@ -118,7 +118,7 @@ function updatePlaybackState(state) {
     document.body.classList.toggle("playback-paused", false);
   }
 
-  if (logs) logs.textContent = JSON.stringify(state);
+  //if (logs) logs.textContent = JSON.stringify(state);
 
   if (state.type === events.PLAYING) {
     syncLyrics(playerManager.getCurrentTimeSec());
@@ -467,7 +467,7 @@ playerManager.addEventListener(
 // Waveform image used as a mask: grey base layer + colored progress layer
 function updateWaveform(media) {
   const url = media?.customData?.waveform;
-  logs.textContent = "logs:" + JSON.stringify(url);
+  logs.textContent = JSON.stringify(media);
   const color = media?.customData?.palette?.[3];
   const hasWaveform = typeof url === "string" && url.length > 0;
   progressTrack.classList.toggle("no-waveform", !hasWaveform);
