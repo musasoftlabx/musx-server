@@ -397,8 +397,13 @@ playerManager.addEventListener(
     const key = media.contentId || media.contentUrl || metadata.title;
     if (key !== currentMediaKey) {
       currentMediaKey = key;
-      updateWaveform(media);
+      //updateWaveform(media);
       renderLyrics(null);
+
+      fetch(`https://musasoftlabs.com:3000/trackMetadata/51`)
+        .then((res) => res.json())
+        .then((data) => (logs.textContent = "logs: " + JSON.stringify(data)));
+
       fetch(media?.contentUrl.replace(".mp3", ".lrc"))
         .then((res) => res.text())
         .then((text) => {
