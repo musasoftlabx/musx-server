@@ -470,7 +470,7 @@ function updateWaveform(media) {
   fetch(`https://musasoftlabs.com:3000/trackMetadata/1`)
     .then((res) => res.json())
     .then((data) => {
-      logs.textContent = JSON.stringify(data);
+      logs.textContent = "logs: " + JSON.stringify(data);
       // if (!data || data.error) {
       //   return;
       // }
