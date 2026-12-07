@@ -479,10 +479,10 @@ async function updateWaveform(media) {
     progressTrack.classList.remove("no-waveform");
     syncWaveformWidth();
   };
-  // waveformImg.onerror = () => progressTrack.classList.add("no-waveform");
-  // waveformImg.src = waveformUrl;
-  // progressImg.src = waveformUrl;
-  // syncWaveformWidth();
+  waveformImg.onerror = () => progressTrack.classList.add("no-waveform");
+  waveformImg.src = waveformUrl;
+  progressImg.src = waveformUrl;
+  syncWaveformWidth();
 }
 
 function syncWaveformWidth() {
