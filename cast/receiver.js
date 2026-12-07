@@ -476,10 +476,7 @@ async function updateWaveform(media) {
   if (!data.waveform && id != null) {
     try {
       const response = await fetch(`${API_BASE}:3000/trackMetadata/${id}`);
-      if (response.ok) {
-        data = await response.json();
-        logs.textContent = "ok: " + JSON.stringify(data);
-      }
+      if (response.ok) data = await response.json();
     } catch (error) {
       logs.textContent = "error: " + JSON.stringify(error.message);
     }
