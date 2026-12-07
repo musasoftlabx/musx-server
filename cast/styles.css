@@ -1102,6 +1102,7 @@ body:not(.no-lyrics) .footer {
 
 #waveform {
   right: 0;
+  overflow: hidden;
 }
 
 #waveform img,
@@ -1112,8 +1113,19 @@ body:not(.no-lyrics) .footer {
   max-width: none;
 }
 
+/* The PNG is a dark brown shape on transparency, so recolor it: shift the image
+   out of view and show only its drop-shadow, which takes any flat color. */
+#waveform img,
+#progress img {
+  transform: translateX(calc(-1 * var(--track-width)));
+}
+
 #waveform img {
-  opacity: 0.35;
+  filter: drop-shadow(var(--track-width) 0 0 rgba(255, 255, 255, 0.35));
+}
+
+#progress img {
+  filter: drop-shadow(var(--track-width) 0 0 var(--waveform-color));
 }
 
 #progress {
