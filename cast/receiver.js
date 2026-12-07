@@ -466,31 +466,49 @@ playerManager.addEventListener(
 
 // Waveform image used as a mask: grey base layer + colored progress layer
 async function updateWaveform(media) {
-  //logs.textContent = "logs: " + JSON.stringify(media);
-  //fetch(`${API_BASE}:3000/trackMetadata/1`)
-  const response = await fetch(
-    `https://musasoftlabs.com:3000/trackMetadata/51`,
-  );
-  //const data = await response.text();
-  logs.textContent = "logs: " + JSON.stringify(response);
-  // if (!data || data.error) {
-  //   return;
-  // }
+  const key = currentMediaKey;
+  const id = media?.customData?.id;
+  let data = media?.customData ?? {};
 
-  // const url = media?.customData?.waveform;
-  // logs.textContent = JSON.stringify(media?.customData ?? data);
-  // const color = data.palette[3];
-  // const hasWaveform = typeof url === "string" && url.length > 0;
-  // progressTrack.classList.toggle("no-waveform", !hasWaveform);
-  // progressTrack.style.setProperty(
-  //   "--waveform-url",
-  //   hasWaveform ? `url("${url.replace(/"/g, "%22")}")` : "none",
-  // );
-  // progressTrack.style.setProperty(
-  //   "--waveform-color",
-  //   typeof color === "string" && color ? color : "#f9a8d4",
-  // );
-  // syncWaveformWidth();
+  // Fall back to the API when the sender didn't include waveform data
+  if (!data.waveform && id != null) {
+    try {
+      const response = await fetch(
+        `${API_BASE}:3000/trackMetadata/${encodeURIComponent(id)}`,
+      );
+      if (response.ok) data = await response.json();
+    } catch (error) {
+      console.warn("Failed to fetch track metadata:", error);
+    }
+  }
+  if (key !== currentMediaKey) return;
+
+  const waveform = typeof data?.waveform === "string" ? data.waveform : "";
+  const url = /^https?:\/\//.test(waveform)
+    ? waveform
+    : waveform && `${API_BASE}/Waveform/${encodeURIComponent(waveform)}`;
+
+  // The API returns palette as a JSON string; senders pass an array
+  let palette = data?.palette;
+  if (typeof palette === "string") {
+    try {
+      palette = JSON.parse(palette);
+    } catch {
+      palette = null;
+    }
+  }
+  const color = Array.isArray(palette) ? palette[3] : null;
+
+  progressTrack.classList.toggle("no-waveform", !url);
+  progressTrack.style.setProperty(
+    "--waveform-url",
+    url ? `url("${url.replace(/"/g, "%22")}")` : "none",
+  );
+  progressTrack.style.setProperty(
+    "--waveform-color",
+    typeof color === "string" && color ? color : "#f9a8d4",
+  );
+  syncWaveformWidth();
 }
 
 function syncWaveformWidth() {
