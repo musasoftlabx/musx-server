@@ -466,6 +466,7 @@ playerManager.addEventListener(
 
 // Waveform image used as a mask: grey base layer + colored progress layer
 function updateWaveform(media) {
+  logs.textContent = "logs: " + JSON.stringify(media);
   //fetch(`${API_BASE}:3000/trackMetadata/1`)
   fetch(`https://musasoftlabs.com:3000/trackMetadata/1`)
     .then((res) => res.json())
