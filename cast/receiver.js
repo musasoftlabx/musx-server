@@ -477,7 +477,8 @@ async function updateWaveform(media) {
   progressTrack.classList.add("no-waveform");
   waveformImg.onload = () => {
     progressTrack.classList.remove("no-waveform");
-    syncWaveformWidth();
+    //syncWaveformWidth();
+    progressTrack.style.setProperty("--track-width", `300px`);
   };
   // waveformImg.onerror = () => progressTrack.classList.add("no-waveform");
   // waveformImg.src = waveformUrl;
