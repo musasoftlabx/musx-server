@@ -470,24 +470,25 @@ function updateWaveform(media) {
   fetch(`https://musasoftlabs.com:3000/trackMetadata/1`)
     .then((res) => res.json())
     .then((data) => {
+      logs.textContent = JSON.stringify(data);
       // if (!data || data.error) {
       //   return;
       // }
 
-      const url = media?.customData?.waveform;
-      logs.textContent = JSON.stringify(media?.customData ?? data);
-      const color = data.palette[3];
-      const hasWaveform = typeof url === "string" && url.length > 0;
-      progressTrack.classList.toggle("no-waveform", !hasWaveform);
-      progressTrack.style.setProperty(
-        "--waveform-url",
-        hasWaveform ? `url("${url.replace(/"/g, "%22")}")` : "none",
-      );
-      progressTrack.style.setProperty(
-        "--waveform-color",
-        typeof color === "string" && color ? color : "#f9a8d4",
-      );
-      syncWaveformWidth();
+      // const url = media?.customData?.waveform;
+      // logs.textContent = JSON.stringify(media?.customData ?? data);
+      // const color = data.palette[3];
+      // const hasWaveform = typeof url === "string" && url.length > 0;
+      // progressTrack.classList.toggle("no-waveform", !hasWaveform);
+      // progressTrack.style.setProperty(
+      //   "--waveform-url",
+      //   hasWaveform ? `url("${url.replace(/"/g, "%22")}")` : "none",
+      // );
+      // progressTrack.style.setProperty(
+      //   "--waveform-color",
+      //   typeof color === "string" && color ? color : "#f9a8d4",
+      // );
+      // syncWaveformWidth();
     });
 }
 
