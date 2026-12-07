@@ -468,25 +468,24 @@ playerManager.addEventListener(
 async function updateWaveform(media) {
   const key = currentMediaKey;
   const id = media?.contentId.split(":")[1];
-  let data = media?.customData ?? {};
+  let data = {};
 
-  logs.textContent = "logs: " + id;
-
-  // Fall back to the API when the sender didn't include waveform data
-  if (!data.waveform && id != null) {
-    try {
-      const response = await fetch(`${API_BASE}:3000/trackMetadata/${id}`);
-      if (response.ok) data = await response.json();
-    } catch (error) {
-      logs.textContent = "error: " + JSON.stringify(error.message);
-    }
+  try {
+    const response = await fetch(`${API_BASE}:3000/trackMetadata/${id}`);
+    if (response.ok) data = await response.json();
+  } catch (error) {
+    logs.textContent = "error: " + JSON.stringify(error.message);
   }
+
   if (key !== currentMediaKey) return;
 
-  const waveform = typeof data?.waveform === "string" ? data.waveform : "";
-  const url = /^https?:\/\//.test(waveform)
-    ? waveform
-    : waveform && `${API_BASE}/Waveform/${encodeURIComponent(waveform)}`;
+  //const waveformUrl = `${API_BASE}/Waveform/${encodeURIComponent(waveform)}`;
+  const waveformUrl = `${API_BASE}/Waveform/${media?.contentUrl.replace(
+    /[^a-zA-Z0-9]/g,
+    "_",
+  )}`;
+
+  logs.textContent = "waveformUrl: " + waveformUrl;
 
   // The API returns palette as a JSON string; senders pass an array
   let palette = data?.palette;
@@ -499,10 +498,10 @@ async function updateWaveform(media) {
   }
   const color = Array.isArray(palette) ? palette[3] : null;
 
-  progressTrack.classList.toggle("no-waveform", !url);
+  progressTrack.classList.toggle("no-waveform", !waveformUrl);
   progressTrack.style.setProperty(
     "--waveform-url",
-    url ? `url("${url.replace(/"/g, "%22")}")` : "none",
+    waveformUrl ? `url("${waveformUrl.replace(/"/g, "%22")}")` : "none",
   );
   progressTrack.style.setProperty(
     "--waveform-color",
