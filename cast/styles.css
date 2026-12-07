@@ -1023,6 +1023,7 @@ body:not(.no-lyrics) .title-marquee {
 }
 
 body:not(.no-lyrics) #title {
+  font-family: "JetBrainsMono-Bold", sans-serif;
   width: max-content;
   white-space: nowrap;
   font-size: 24px;
