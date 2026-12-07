@@ -399,7 +399,7 @@ playerManager.addEventListener(
     const key = media.contentId || media.contentUrl || metadata.title;
     if (key !== currentMediaKey) {
       currentMediaKey = key;
-      updateWaveform(media);
+      //updateWaveform(media);
       renderLyrics(null);
       fetch(media?.contentUrl.replace(".mp3", ".lrc"))
         .then((res) => res.text())
@@ -492,7 +492,7 @@ function syncWaveformWidth() {
   );
 }
 
-//window.addEventListener("resize", syncWaveformWidth);
+window.addEventListener("resize", syncWaveformWidth);
 
 // Progress updates
 playerManager.addEventListener(
