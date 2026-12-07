@@ -474,15 +474,15 @@ async function updateWaveform(media) {
     .replace(/\_(mp3|flac|aac|m4a)$/, ".png")}`;
 
   // Fall back to the plain bar if the image can't be loaded
-  // progressTrack.classList.add("no-waveform");
-  // waveformImg.onload = () => {
-  //   progressTrack.classList.remove("no-waveform");
-  //   syncWaveformWidth();
-  // };
+  progressTrack.classList.add("no-waveform");
+  waveformImg.onload = () => {
+    progressTrack.classList.remove("no-waveform");
+    syncWaveformWidth();
+  };
   // waveformImg.onerror = () => progressTrack.classList.add("no-waveform");
   // waveformImg.src = waveformUrl;
   // progressImg.src = waveformUrl;
-  syncWaveformWidth();
+  // syncWaveformWidth();
 }
 
 function syncWaveformWidth() {
