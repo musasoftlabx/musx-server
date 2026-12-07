@@ -479,7 +479,6 @@ async function updateWaveform(media) {
 
   if (key !== currentMediaKey) return;
 
-  //const waveformUrl = `${API_BASE}/Waveform/${encodeURIComponent(waveform)}`;
   const waveformUrl = `${API_BASE}/Waveform/${media?.contentUrl
     .replace(`${API_BASE}/Music/`, "")
     .replace(/[^a-zA-Z0-9]/g, "_")
@@ -487,26 +486,12 @@ async function updateWaveform(media) {
 
   logs.textContent = "waveformUrl: " + waveformUrl;
 
-  // The API returns palette as a JSON string; senders pass an array
-  let palette = data?.palette;
-  if (typeof palette === "string") {
-    try {
-      palette = JSON.parse(palette);
-    } catch {
-      palette = null;
-    }
-  }
-  const color = Array.isArray(palette) ? palette[3] : null;
-
   progressTrack.classList.toggle("no-waveform", !waveformUrl);
   progressTrack.style.setProperty(
     "--waveform-url",
     waveformUrl ? `url("${waveformUrl.replace(/"/g, "%22")}")` : "none",
   );
-  progressTrack.style.setProperty(
-    "--waveform-color",
-    typeof color === "string" && color ? color : "#f9a8d4",
-  );
+  progressTrack.style.setProperty("--waveform-color", "#f9a8d4");
   syncWaveformWidth();
 }
 
