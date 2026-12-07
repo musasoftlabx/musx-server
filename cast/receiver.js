@@ -480,10 +480,9 @@ async function updateWaveform(media) {
   if (key !== currentMediaKey) return;
 
   //const waveformUrl = `${API_BASE}/Waveform/${encodeURIComponent(waveform)}`;
-  const waveformUrl = `${API_BASE}/Waveform/${media?.contentUrl.replace(
-    /[^a-zA-Z0-9]/g,
-    "_",
-  )}`;
+  const waveformUrl = `${API_BASE}/Waveform/${media?.contentUrl
+    .replace(`${API_BASE}/Music/`, "")
+    .replace(/[^a-zA-Z0-9]/g, "_")}`;
 
   logs.textContent = "waveformUrl: " + waveformUrl;
 
