@@ -482,7 +482,8 @@ async function updateWaveform(media) {
   //const waveformUrl = `${API_BASE}/Waveform/${encodeURIComponent(waveform)}`;
   const waveformUrl = `${API_BASE}/Waveform/${media?.contentUrl
     .replace(`${API_BASE}/Music/`, "")
-    .replace(/[^a-zA-Z0-9]/g, "_")}`;
+    .replace(/[^a-zA-Z0-9]/g, "_")
+    .replace(/\_(mp3|flac|aac|m4a)$/, ".png")}`;
 
   logs.textContent = "waveformUrl: " + waveformUrl;
 
