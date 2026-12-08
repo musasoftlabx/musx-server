@@ -15,17 +15,17 @@ type PlaylistsProps = PlaylistProps[];
 
 export default async function createPlaylistWithTrack(params: TParams) {
   const { body, set, error } = params;
-  const { name, trackId } = body;
+  const { name, description, trackId } = body;
 
   try {
     // ? Create a playlist
     const { lastInsertRowid } = DB.run(
-      `INSERT INTO playlists VALUES (NULL, "${name}", NULL, DateTime('now'), DateTime('now'))`
+      `INSERT INTO playlists VALUES (NULL, 1, "${name}", "${description}", NULL, DateTime('now'), DateTime('now'))`,
     );
 
     // ? Add initial track to playlist
     DB.run(
-      `INSERT INTO playlistTracks VALUES (NULL, ${lastInsertRowid}, ${trackId}, 1, NULL, NULL, DateTime('now'))`
+      `INSERT INTO playlistTracks VALUES (NULL, ${lastInsertRowid}, ${trackId}, 1, NULL, NULL, DateTime('now'))`,
     );
 
     // ? Get playlists
@@ -40,7 +40,7 @@ export default async function createPlaylistWithTrack(params: TParams) {
           FROM playlistTracks
           JOIN tracks
           ON trackId = tracks.id
-          WHERE playlistId = ${id}`
+          WHERE playlistId = ${id}`,
       ).all();
     });
 

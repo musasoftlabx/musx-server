@@ -17,7 +17,7 @@ export default async function createPlaylist(params: CreatePlaylist) {
 
     if (exists === 0) {
       const { lastInsertRowid } = DB.run(
-        `INSERT INTO playlists VALUES (NULL, "${name}", "${description}", NULL, DateTime('now'), DateTime('now')), 1`,
+        `INSERT INTO playlists VALUES (NULL, 1, "${name}", "${description}", NULL, DateTime('now'), DateTime('now'))`,
       );
 
       return lastInsertRowid;
