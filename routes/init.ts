@@ -47,22 +47,35 @@ export default async function init() {
   DB.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idxPath ON tracks (path)`);
 
   DB.exec(
+    `CREATE TABLE IF NOT EXISTS "users" (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username VARCHAR(50),
+      email VARCHAR(50),
+      password VARCHAR(50),
+      avatar VARCHAR(255),
+      createdOn DATETIME
+    )`,
+  );
+
+  DB.exec(
     `CREATE TABLE IF NOT EXISTS "plays" (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    trackId INTEGER,
-    playedOn DATETIME,
-    FOREIGN KEY ("trackId") REFERENCES "tracks" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-  )`,
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      trackId INTEGER,
+      playedOn DATETIME,
+      FOREIGN KEY ("trackId") REFERENCES "tracks" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    )`,
   );
 
   DB.exec(
     `CREATE TABLE IF NOT EXISTS "playlists" (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      userId INTEGER,
       name VARCHAR(30),
       description TEXT,
       artwork VARCHAR(50),
       createdOn DATETIME,
-      modifiedOn DATETIME
+      modifiedOn DATETIME,
+      FOREIGN KEY ("userId") REFERENCES "users" ("id") ON DELETE CASCADE ON UPDATE CASCADE
     )`,
   );
 

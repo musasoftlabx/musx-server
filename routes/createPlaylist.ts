@@ -12,12 +12,12 @@ export default async function createPlaylist(params: CreatePlaylist) {
 
   try {
     const exists = DB.query(
-      `SELECT COUNT(id) FROM playlists WHERE name = "${name}"`
+      `SELECT COUNT(id) FROM playlists WHERE name = "${name}"`,
     ).values()[0][0];
 
     if (exists === 0) {
       const { lastInsertRowid } = DB.run(
-        `INSERT INTO playlists VALUES (NULL, "${name}", "${description}", NULL, DateTime('now'), DateTime('now'))`
+        `INSERT INTO playlists VALUES (NULL, "${name}", "${description}", NULL, DateTime('now'), DateTime('now')), 1`,
       );
 
       return lastInsertRowid;

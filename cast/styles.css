@@ -1077,7 +1077,7 @@ body:not(.no-lyrics) .footer {
 }
 
 .progress-track {
-  --track-width: 300px;
+  --track-width: 0px;
   --waveform-color: #f9a8d4;
   position: relative;
   height: 44px;
