@@ -1,8 +1,14 @@
 import { DB } from "..";
+
+// * Import necessary modules for database operations and file system checks
 import { execSync } from "child_process";
 import { existsSync } from "fs";
-import { paths } from "../utils/getStoredPaths";
+
+// * Import necessary modules for artwork extraction and color analysis
 import dayjs from "dayjs";
+
+// * Import necessary modules for database operations and file system checks
+import { paths } from "../utils/getStoredPaths";
 
 export default async function* () {
   let count = 0;

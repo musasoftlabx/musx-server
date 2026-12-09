@@ -1,11 +1,16 @@
 import { DB } from "..";
+
+// * Import necessary modules for database operations and file system checks
 import { SQLQueryBindings } from "bun:sqlite";
 import { execSync } from "child_process";
 import { existsSync } from "node:fs";
+
+// * Import necessary modules for artwork extraction and color analysis
+import dayjs from "dayjs";
 import rgbHex from "rgb-hex";
 
+// * Import necessary modules for database operations and file system checks
 import { paths } from "../utils/getStoredPaths";
-import dayjs from "dayjs";
 
 const ColorThief = require("colorthief");
 
