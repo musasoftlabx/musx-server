@@ -1,10 +1,7 @@
 import { DB } from "..";
-import { Context } from "elysia";
 import { SQLQueryBindings } from "bun:sqlite";
 import { execSync } from "child_process";
 import { existsSync } from "node:fs";
-import { mkdir, rmdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import rgbHex from "rgb-hex";
 
 import { paths } from "../utils/getStoredPaths";
@@ -21,25 +18,9 @@ const colorsFromImage = async (path: string) => {
   ]);
 };
 
-function hasCode(error: unknown, code: string) {
-  return error instanceof Error && "code" in error && error.code === code;
-}
-
-export default async function* ({ set }: Pick<Context, "set">) {
+export default async function* () {
   let count = 0;
   const musicDirectory = "./Music";
-  const lockDirectory = resolve("./.artworks-scan.lock");
-
-  try {
-    await mkdir(lockDirectory);
-  } catch (error) {
-    if (!hasCode(error, "EEXIST")) throw error;
-    set.status = 409;
-    yield "A scan is already running. If a previous process crashed, remove .artworks-scan.lock only after confirming no scan is active.";
-    return;
-  } finally {
-    await rmdir(lockDirectory);
-  }
 
   // ? Loop through library to extract or update artworks
   for await (const { id, path, artwork } of paths) {
