@@ -46,6 +46,8 @@ export default async function* ({ set }: Pick<Context, "set">) {
   // ? Check if file has already been scanned before
   const paths = DB.query(`SELECT path FROM tracks`).values();
 
+  console.log(paths);
+
   yield paths;
 
   return false;
