@@ -6,6 +6,7 @@ import { execSync } from "child_process";
 import { existsSync } from "fs";
 import { unlink } from "node:fs/promises";
 import { paths } from "../utils/getStoredPaths";
+import dayjs from "dayjs";
 
 export default async function* ({ set }: Pick<Context, "set">) {
   let count = 0;
@@ -30,7 +31,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
       if (!pathTracks.includes(path)) {
         try {
           count++;
-          yield `${count}. ${path}`; // ? Send an output to client to show file being probed.
+          yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
 
           // const stdout: any = execSync(
           //   `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${file}"`,
@@ -106,18 +107,18 @@ export default async function* ({ set }: Pick<Context, "set">) {
     yield `Error. ${musicDirectory}: ${error instanceof Error ? error.message : String(error)}`;
   } finally {
     // ? Delete from DB if file not found
-    for await (const { id, path, artwork, waveform, title, artists } of paths) {
-      if (!existsSync(`${musicDirectory}/${path}`)) {
-        DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-        DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-          path,
-          title,
-          artists,
-          dateTime,
-        ]);
-        await unlink(`./Artwork/${artwork}`);
-        await unlink(`./Waveform/${waveform}`);
-      }
-    }
+    // for await (const { id, path, artwork, waveform, title, artists } of paths) {
+    //   if (!existsSync(`${musicDirectory}/${path}`)) {
+    //     DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+    //     DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+    //       path,
+    //       title,
+    //       artists,
+    //       dateTime,
+    //     ]);
+    //     await unlink(`./Artwork/${artwork}`);
+    //     await unlink(`./Waveform/${waveform}`);
+    //   }
+    // }
   }
 }
