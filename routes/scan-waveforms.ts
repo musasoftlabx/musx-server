@@ -27,9 +27,10 @@ export default async function* () {
       yield `[${dayjs().format("HH:mm:ss")}] ${count}.${waveformPath}\n`; // ? Send an output to client to show file being probed.
 
       try {
-        execSync(
-          `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
-        );
+        console.log(`Constructing waveform for ${trackPath}`);
+        // execSync(
+        //   `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+        // );
       } catch (err) {
         if (err instanceof Error) {
           DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
