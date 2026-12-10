@@ -35,6 +35,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
           `ffmpeg -xerror -hide_banner -i "${musicDirectory}/${file}" -f null -`,
         );
         //yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
+        yield `\n`;
       } catch (err) {
         if (err instanceof Error) {
           yield `Error | [${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
