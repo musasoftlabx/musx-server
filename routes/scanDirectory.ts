@@ -117,6 +117,7 @@ export default async function scanDirectory({
             path,
           ]);
         } else {
+          console.log(`Inserting track: ${path}`);
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
           ).run([
