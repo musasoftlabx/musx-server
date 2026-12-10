@@ -74,6 +74,7 @@ export default async function scanDirectory({
 
       try {
         if (pathTracks.includes(`${body.path}${file}`)) {
+          console.log(`Updating track: ${body.path}${file}`);
           DB.query<SQLQueryBindings, {}>(
             `UPDATE tracks SET
               scannedOn=DateTime('now'),
