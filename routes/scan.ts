@@ -27,81 +27,92 @@ export default async function* ({ set }: Pick<Context, "set">) {
         .replaceAll("`", "\\`")
         .replaceAll("#", "\\#");
 
-      // ? If file has been scanned previously, ignore. Else, probe it
-      if (!pathTracks.includes(path)) {
-        try {
-          count++;
-          yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
-
-          const stdout: any = execSync(
-            `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${file}"`,
-          );
-          const buffer: Buffer = Buffer.from(stdout);
-          const base64Data = buffer.toString("base64");
-          const jsonString = atob(base64Data);
-          const metadata = JSON.parse(jsonString);
-
-          // ? Destructure format from metadata
-          const {
-            tags,
-            bit_rate: bitrate,
-            size,
-            duration,
-            format_name,
-          } = metadata.format;
-
-          // ? Create artwork filename from path
-          const artwork = `${path
-            .replace(`.${format_name}`, "")
-            .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`; //\W+
-
-          // ? Create waveform filename from path
-          const waveform = `${path
-            .replace(`.${format_name}`, "")
-            .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
-
-          // ? Insert record to DB
-          try {
-            DB.query<SQLQueryBindings, {}>(
-              `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
-            ).run([
-              path,
-              tags?.title,
-              tags?.album,
-              tags?.album_artist,
-              tags?.artist,
-              tags?.genre,
-              tags?.date,
-              tags?.track,
-              bitrate,
-              size,
-              duration,
-              format_name,
-              metadata?.streams[0].channels ?? null,
-              metadata?.streams[0].channel_layout ?? null,
-              metadata?.streams[0].sample_rate ?? null,
-              metadata?.streams[0]?.tags?.encoder ?? null,
-              artwork,
-              waveform,
-              null,
-            ]);
-          } catch (err) {
-            if (err instanceof Error)
-              DB.query<SQLQueryBindings, {}>(
-                `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
-              ).run([file, "DB_INSERTION", null]);
-          }
-        } catch (err) {
-          if (err instanceof Error) {
-            yield `Error. ${path}: ${err.message}`;
-
-            DB.run(
-              `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
-              [file, "METADATA_EXTRACTION", null],
-            );
-          }
+      try {
+        execSync(
+          `ffmpeg -v error -xerror -i "${musicDirectory}/${file}" -f null -`,
+        );
+      } catch (err) {
+        if (err instanceof Error) {
+          yield `[${dayjs().format("HH:mm:ss")}] ${path}\n`;
+          //yield `Error. ${path}: ${err.message}`;
         }
       }
+
+      // ? If file has been scanned previously, ignore. Else, probe it
+      // if (!pathTracks.includes(path)) {
+      //   try {
+      //     count++;
+      //     yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
+
+      //     const stdout: any = execSync(
+      //       `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${file}"`,
+      //     );
+      //     const buffer: Buffer = Buffer.from(stdout);
+      //     const base64Data = buffer.toString("base64");
+      //     const jsonString = atob(base64Data);
+      //     const metadata = JSON.parse(jsonString);
+
+      //     // ? Destructure format from metadata
+      //     const {
+      //       tags,
+      //       bit_rate: bitrate,
+      //       size,
+      //       duration,
+      //       format_name,
+      //     } = metadata.format;
+
+      //     // ? Create artwork filename from path
+      //     const artwork = `${path
+      //       .replace(`.${format_name}`, "")
+      //       .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`; //\W+
+
+      //     // ? Create waveform filename from path
+      //     const waveform = `${path
+      //       .replace(`.${format_name}`, "")
+      //       .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
+
+      //     // ? Insert record to DB
+      //     try {
+      //       DB.query<SQLQueryBindings, {}>(
+      //         `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
+      //       ).run([
+      //         path,
+      //         tags?.title,
+      //         tags?.album,
+      //         tags?.album_artist,
+      //         tags?.artist,
+      //         tags?.genre,
+      //         tags?.date,
+      //         tags?.track,
+      //         bitrate,
+      //         size,
+      //         duration,
+      //         format_name,
+      //         metadata?.streams[0].channels ?? null,
+      //         metadata?.streams[0].channel_layout ?? null,
+      //         metadata?.streams[0].sample_rate ?? null,
+      //         metadata?.streams[0]?.tags?.encoder ?? null,
+      //         artwork,
+      //         waveform,
+      //         null,
+      //       ]);
+      //     } catch (err) {
+      //       if (err instanceof Error)
+      //         DB.query<SQLQueryBindings, {}>(
+      //           `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+      //         ).run([file, "DB_INSERTION", null]);
+      //     }
+      //   } catch (err) {
+      //     if (err instanceof Error) {
+      //       yield `Error. ${path}: ${err.message}`;
+
+      //       DB.run(
+      //         `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
+      //         [file, "METADATA_EXTRACTION", null],
+      //       );
+      //     }
+      //   }
+      // }
     }
   } catch (error) {
     yield `Error. ${musicDirectory}: ${error instanceof Error ? error.message : String(error)}`;
