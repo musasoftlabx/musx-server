@@ -20,14 +20,19 @@ export default async function deleteTrack(params: TParams) {
   // const fileCount = files.filter((dirent) => dirent.isFile()).length;
   // console.log(fileCount);
   //chdir(`/Music/${path}`);
-  const pathParts = path.split("/");
-  const folder = pathParts[pathParts.length - 2];
 
   const pathWithoutFile = path.replace(
     new RegExp(`/${path.split("/").pop()}$`),
     "",
   );
-  return { folder, pathWithoutFile };
+
+  const audioExtensions = /\.(mp3|wav|flac|aac|ogg|m4a|wma|opus)$/i;
+  const audioFileCount = readdirSync(`./Music/${pathWithoutFile}`, {
+    withFileTypes: true,
+  }).filter((dirent) => dirent.isFile() && audioExtensions.test(dirent.name))
+    .length;
+
+  return { pathWithoutFile, audioFileCount };
 
   try {
     await unlink(`./Music/${path}`).catch((err) => {
