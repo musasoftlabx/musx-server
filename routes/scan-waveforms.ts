@@ -1,5 +1,8 @@
 import { DB } from "..";
 
+// * Import Elysia context for setting response headers
+import { Context } from "elysia";
+
 // * Import necessary modules for database operations and file system checks
 import { execSync } from "child_process";
 import { existsSync } from "fs";
@@ -12,7 +15,12 @@ import { paths } from "../utils/getStoredPaths";
 
 import missingWaveforms from "../temp/missing-waveforms.json";
 
-export default async function* () {
+export default async function* ({ set }: Pick<Context, "set">) {
+  set.headers["Content-Type"] = "text/event-stream; charset=utf-8";
+  set.headers["Cache-Control"] = "no-cache, no-transform";
+  set.headers["X-Accel-Buffering"] = "no";
+  set.headers["X-Content-Type-Options"] = "nosniff";
+
   let count = 0;
   const musicDirectory = "./Music";
 

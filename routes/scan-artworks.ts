@@ -1,5 +1,8 @@
 import { DB } from "..";
 
+// * Import Elysia context for setting response headers
+import { Context } from "elysia";
+
 // * Import necessary modules for database operations and file system checks
 import { SQLQueryBindings } from "bun:sqlite";
 import { execSync } from "child_process";
@@ -25,7 +28,12 @@ const colorsFromImage = async (path: string) => {
   ]);
 };
 
-export default async function* () {
+export default async function* ({ set }: Pick<Context, "set">) {
+  set.headers["Content-Type"] = "text/event-stream; charset=utf-8";
+  set.headers["Cache-Control"] = "no-cache, no-transform";
+  set.headers["X-Accel-Buffering"] = "no";
+  set.headers["X-Content-Type-Options"] = "nosniff";
+
   let count = 0;
   const musicDirectory = "./Music";
 
