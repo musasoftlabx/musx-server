@@ -34,11 +34,11 @@ export default async function* ({ set }: Pick<Context, "set">) {
           //`ffprobe -v error -hide_banner "${musicDirectory}/${file}"`,
           `ffmpeg -xerror -hide_banner -i "${musicDirectory}/${file}" -f null -`,
         );
-        yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
+        //yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
       } catch (err) {
         if (err instanceof Error) {
-          //yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
-          yield `Error. ${path}: ${err.message}`;
+          yield `Error | [${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
+          //yield `Error. ${path}: ${err.message}`;
         }
       }
 
