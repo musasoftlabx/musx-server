@@ -27,9 +27,9 @@ export default async function* ({ set }: Pick<Context, "set">) {
         .replaceAll("`", "\\`")
         .replaceAll("#", "\\#");
 
-      execSync(
-        `ffmpeg -v error -xerror -i "${musicDirectory}/${file}" -f null -`,
-      );
+      // execSync(
+      //   `ffmpeg -v error -xerror -i "${musicDirectory}/${file}" -f null -`,
+      // );
       yield `[${dayjs().format("HH:mm:ss")}] ${file}\n`;
 
       // ? If file has been scanned previously, ignore. Else, probe it
