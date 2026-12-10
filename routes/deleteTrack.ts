@@ -2,7 +2,7 @@ import { readdirSync } from "fs-extra";
 import { DB } from "..";
 
 import { unlink } from "node:fs/promises";
-import { cwd } from "node:process";
+import { chdir, cwd } from "node:process";
 
 type TParams = { params: { id: string }; error: any };
 
@@ -19,7 +19,10 @@ export default async function deleteTrack(params: TParams) {
   // const files = readdirSync("/path/to/folder", { withFileTypes: true });
   // const fileCount = files.filter((dirent) => dirent.isFile()).length;
   // console.log(fileCount);
-  return cwd() + `/Music/${path}`;
+  //chdir(`/Music/${path}`);
+  console.log(cwd());
+  const parentDir = path.join(__dirname, "..");
+  return parentDir;
 
   try {
     await unlink(`./Music/${path}`).catch((err) => {
