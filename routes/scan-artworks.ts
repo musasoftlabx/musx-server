@@ -12,6 +12,8 @@ import rgbHex from "rgb-hex";
 // * Import necessary modules for database operations and file system checks
 import { paths } from "../utils/getStoredPaths";
 
+import missingArtwork from "../temp/missing-artworks.json";
+
 const ColorThief = require("colorthief");
 
 const colorsFromImage = async (path: string) => {
@@ -33,6 +35,8 @@ export default async function* () {
       .replaceAll("$", "\\$")
       .replaceAll("`", "\\`")}`;
     const artworkPath = `./Artwork/${artwork}`;
+
+    if (missingArtwork.includes(artwork)) return;
 
     // ? Execute ffmpeg to extract artwork
     if (!existsSync(artworkPath)) {
