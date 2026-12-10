@@ -30,6 +30,7 @@ export default async function scanDirectory({
   //   .values(`%${body.path}%`)
   //   .map(([id, path]) => ({ id, path }));
 
+  return pathTracks;
   // ? Scan files from glob output
   for await (const path of glob.scan({
     cwd: `${musicDirectory}${body.path}`,
