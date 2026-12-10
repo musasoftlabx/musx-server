@@ -32,7 +32,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
       try {
         execSync(
           //`ffprobe -v error -hide_banner "${musicDirectory}/${file}"`,
-          `ffmpeg -xerror -i "${musicDirectory}/${file}" -f null -`,
+          `ffmpeg -xerror -hide_banner -i "${musicDirectory}/${file}" -f null -`,
         );
         yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
       } catch (err) {
