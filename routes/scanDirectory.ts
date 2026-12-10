@@ -14,7 +14,11 @@ const colorsFromImage = async (path: string) => {
   ]);
 };
 
-export default async function scanDirectory({ body }) {
+export default async function scanDirectory({
+  body,
+}: {
+  body: { path: string };
+}) {
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
 
