@@ -9,17 +9,17 @@ import { paths } from "../utils/getStoredPaths";
 import dayjs from "dayjs";
 
 export default async function scanDirectory({ body }: TParams) {
-  console.log(body);
-  return body;
-
   let count = 0;
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
 
   // ? Get all paths
-  const pathTracks = DB.query(`SELECT path FROM tracks`)
-    .values()
+  const pathTracks = DB.query(`SELECT path FROM tracks WHERE path LIKE ?`)
+    .values(`%${body.path}%`)
     .map(([path]) => path);
+
+  console.log(body.path);
+  return body.path;
 
   try {
     // ? Scan files from glob output
@@ -52,7 +52,7 @@ export default async function scanDirectory({ body }: TParams) {
       if (!pathTracks.includes(path)) {
         try {
           count++;
-          yield`[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
+          //yield`[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
 
           const stdout: any = execSync(
             `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${file}"`,
@@ -114,7 +114,7 @@ export default async function scanDirectory({ body }: TParams) {
           }
         } catch (err) {
           if (err instanceof Error) {
-            yield`Error. ${path}: ${err.message}`;
+            //yield`Error. ${path}: ${err.message}`;
 
             DB.run(
               `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
@@ -125,7 +125,7 @@ export default async function scanDirectory({ body }: TParams) {
       }
     }
   } catch (error) {
-    yield`Error. ${musicDirectory}: ${error instanceof Error ? error.message : String(error)}`;
+    //yield`Error. ${musicDirectory}: ${error instanceof Error ? error.message : String(error)}`;
   } finally {
     // ? Delete from DB if file not found
     // for await (const { id, path, artwork, waveform, title, artists } of paths) {
