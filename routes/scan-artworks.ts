@@ -37,7 +37,7 @@ export default async function* () {
     const artworkPath = `./Artwork/${artwork}`;
 
     // ? Skip processing if artwork is marked as missing
-    if (missingArtwork.includes(artworkPath)) return;
+    if (missingArtwork.includes(artworkPath)) continue;
 
     // ? Execute ffmpeg to extract artwork
     if (!existsSync(artworkPath)) {
