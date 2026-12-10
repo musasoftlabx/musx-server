@@ -18,8 +18,8 @@ export default async function scanDirectory({ body }: TParams) {
     .values(`%${body.path}%`)
     .map(([path]) => path);
 
-  console.log(body.path);
-  return body.path;
+  console.log(pathTracks);
+  return pathTracks;
 
   try {
     // ? Scan files from glob output
