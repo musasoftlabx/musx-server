@@ -72,6 +72,8 @@ export default async function scanDirectory({
           .replace(`.${format_name}`, "")
           .replace(/[^a-zA-Z0-9]/g, "_") + ".png";
 
+      return { artwork, waveform };
+
       try {
         if (pathTracks.includes(`${body.path}${file}`)) {
           DB.query<SQLQueryBindings, {}>(
