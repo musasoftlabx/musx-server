@@ -27,15 +27,17 @@ export default async function* ({ set }: Pick<Context, "set">) {
         .replaceAll("`", "\\`")
         .replaceAll("#", "\\#");
 
+      count++;
+
       try {
         execSync(
-          `ffprobe -v error -hide_banner "${musicDirectory}/${file}"`,
-          //`ffmpeg -v error -xerror -i "${musicDirectory}/${file}" -f null -`,
+          //`ffprobe -v error -hide_banner "${musicDirectory}/${file}"`,
+          `ffmpeg -xerror -i "${musicDirectory}/${file}" -f null -`,
         );
-        yield `success\n`;
+        yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file} success\n`;
       } catch (err) {
         if (err instanceof Error) {
-          yield `[${dayjs().format("HH:mm:ss")}] ${file}\n`;
+          yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
           //yield `Error. ${path}: ${err.message}`;
         }
       }
