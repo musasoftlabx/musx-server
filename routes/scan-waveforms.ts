@@ -24,7 +24,7 @@ export default async function* () {
     // ? Execute ffmpeg to construct waveform
     if (!existsSync(waveformPath)) {
       count++;
-      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${waveformPath}\n`; // ? Send an output to client to show file being probed.
 
       try {
         execSync(

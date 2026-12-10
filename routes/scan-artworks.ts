@@ -37,16 +37,17 @@ export default async function* () {
     // ? Execute ffmpeg to extract artwork
     if (!existsSync(artworkPath)) {
       count++;
-      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${artworkPath}\n`; // ? Send an output to client to show file being probed.
 
       try {
-        execSync(
-          `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -an -vcodec copy "${artworkPath}"`,
-        );
+        console.log(`Extracting artwork for ${artworkPath}`);
+        // execSync(
+        //   `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -an -vcodec copy "${artworkPath}"`,
+        // );
 
-        DB.query<SQLQueryBindings, {}>(
-          `UPDATE tracks SET palette = ? WHERE id = ${id}`,
-        ).run([await colorsFromImage(artworkPath)]);
+        // DB.query<SQLQueryBindings, {}>(
+        //   `UPDATE tracks SET palette = ? WHERE id = ${id}`,
+        // ).run([await colorsFromImage(artworkPath)]);
       } catch (err) {
         if (err instanceof Error)
           DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
