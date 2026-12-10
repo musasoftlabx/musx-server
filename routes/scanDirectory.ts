@@ -2,6 +2,17 @@ import { DB } from "..";
 import { Glob } from "bun";
 import { SQLQueryBindings } from "bun:sqlite";
 import { execSync } from "child_process";
+import rgbHex from "rgb-hex";
+
+const ColorThief = require("colorthief");
+const colorsFromImage = async (path: string) => {
+  const rgbArray = await ColorThief.getColor(path);
+  const rgbPalette = await ColorThief.getPalette(path);
+  return JSON.stringify([
+    `#${rgbHex(rgbArray.join())}`,
+    ...rgbPalette.map((rgbArray: []) => `#${rgbHex(rgbArray.join())}`),
+  ]);
+};
 
 export default async function scanDirectory({ body }) {
   const musicDirectory = "./Music";
@@ -11,6 +22,9 @@ export default async function scanDirectory({ body }) {
   const pathTracks = DB.query(`SELECT path FROM tracks WHERE path LIKE ?`)
     .values(`%${body.path}%`)
     .map(([path]) => path);
+  // const pathTracks = DB.query(`SELECT id, path FROM tracks WHERE path LIKE ?`)
+  //   .values(`%${body.path}%`)
+  //   .map(([id, path]) => ({ id, path }));
 
   // ? Scan files from glob output
   for await (const path of glob.scan({
@@ -123,6 +137,24 @@ export default async function scanDirectory({ body }) {
             null,
           ]);
         }
+
+        // ? Extract artwork from the track using ffmpeg and update the track's palette in the database.
+        const artworkPath = `./Artwork/${artwork}`;
+        execSync(
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${path}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
+        );
+        DB.query<SQLQueryBindings, {}>(
+          `UPDATE tracks SET palette = ? WHERE path = ?`,
+        ).run([await colorsFromImage(artworkPath), path]);
+
+        // ? Generate waveform image for the track using ffmpeg.
+        const waveformPath = `./Waveforms/${waveform}`;
+        execSync(
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${path}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+        );
+        DB.query<SQLQueryBindings, {}>(
+          `UPDATE tracks SET waveform = ? WHERE path = ?`,
+        ).run([waveform, path]);
       } catch (err) {
         if (err instanceof Error)
           DB.query<SQLQueryBindings, {}>(
