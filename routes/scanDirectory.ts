@@ -40,11 +40,9 @@ export default async function scanDirectory({
       .replaceAll("`", "\\`")
       .replaceAll("#", "\\#");
 
-    return file;
-
     try {
       const stdout: any = execSync(
-        `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${file}"`,
+        `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${body.path}/${file}"`,
       );
       const buffer: Buffer = Buffer.from(stdout);
       const base64Data = buffer.toString("base64");
