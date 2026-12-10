@@ -9,6 +9,7 @@ import { paths } from "../utils/getStoredPaths";
 import dayjs from "dayjs";
 
 export default async function scanDirectory({ body }: TParams) {
+  console.log(body);
   return body;
 
   let count = 0;
@@ -22,7 +23,9 @@ export default async function scanDirectory({ body }: TParams) {
 
   try {
     // ? Scan files from glob output
-    for await (const path of glob.scan({ cwd: musicDirectory })) {
+    for await (const path of glob.scan({
+      cwd: `${musicDirectory}${body.path}`,
+    })) {
       // ? Remove special characters from filename
       const file = path
         .replaceAll("$", "\\$")
