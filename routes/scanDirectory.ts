@@ -40,8 +40,6 @@ export default async function scanDirectory({
       .replaceAll("`", "\\`")
       .replaceAll("#", "\\#");
 
-    //return `${musicDirectory}/${body.path}`;
-
     try {
       const stdout: any = execSync(
         `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${file}"`,
