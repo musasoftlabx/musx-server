@@ -40,7 +40,7 @@ export default async function scanDirectory({
       .replaceAll("`", "\\`")
       .replaceAll("#", "\\#");
 
-    const filePath = `${musicDirectory}/${body.path}/${file}`;
+    const filePath = `${musicDirectory}/${body.path}${file}`;
 
     try {
       const stdout: any = execSync(
@@ -71,8 +71,8 @@ export default async function scanDirectory({
         .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
 
       try {
-        if (pathTracks.includes(`${body.path}/${file}`)) {
-          console.log(`Updating track: ${body.path}/${file}`);
+        if (pathTracks.includes(`${body.path}${file}`)) {
+          console.log(`Updating track: ${body.path}${file}`);
           DB.query<SQLQueryBindings, {}>(
             `UPDATE tracks SET 
               path=?,
@@ -97,7 +97,7 @@ export default async function scanDirectory({
               extra=?
             WHERE path=?`,
           ).run([
-            `${body.path}/${file}`,
+            `${body.path}${file}`,
             tags?.title,
             tags?.album,
             tags?.album_artist,
@@ -116,14 +116,14 @@ export default async function scanDirectory({
             artwork,
             waveform,
             null,
-            path,
+            `${body.path}${file}`,
           ]);
         } else {
-          console.log(`Inserting track: ${body.path}/${file}`);
+          console.log(`Inserting track: ${body.path}${file}`);
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
           ).run([
-            `${body.path}/${file}`,
+            `${body.path}${file}`,
             tags?.title,
             tags?.album,
             tags?.album_artist,
@@ -152,7 +152,7 @@ export default async function scanDirectory({
         );
         DB.query<SQLQueryBindings, {}>(
           `UPDATE tracks SET palette = ? WHERE path = ?`,
-        ).run([await colorsFromImage(artworkPath), `${body.path}/${file}`]);
+        ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
 
         // ? Generate waveform image for the track using ffmpeg.
         const waveformPath = `./Waveforms/${waveform}`;
@@ -161,7 +161,7 @@ export default async function scanDirectory({
         );
         DB.query<SQLQueryBindings, {}>(
           `UPDATE tracks SET waveform = ? WHERE path = ?`,
-        ).run([waveform, `${body.path}/${file}`]);
+        ).run([waveform, `${body.path}${file}`]);
       } catch (err) {
         if (err instanceof Error)
           DB.query<SQLQueryBindings, {}>(
