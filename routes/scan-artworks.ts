@@ -36,36 +36,34 @@ export default async function* () {
       .replaceAll("`", "\\`")}`;
     const artworkPath = `./Artwork/${artwork}`;
 
-    if (missingArtwork.includes(artworkPath)) {
-      console.log(`Missing artwork: ${artworkPath}`);
-      yield `[${dayjs().format("HH:mm:ss")}] Missing artwork: ${artworkPath}\n`;
-    }
+    // ? Skip processing if artwork is marked as missing
+    if (missingArtwork.includes(artworkPath)) return;
 
     // ? Execute ffmpeg to extract artwork
-    // if (!existsSync(artworkPath)) {
-    //   count++;
-    //   yield `[${dayjs().format("HH:mm:ss")}] ${count}.${artworkPath}\n`; // ? Send an output to client to show file being probed.
+    if (!existsSync(artworkPath)) {
+      count++;
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${artworkPath}\n`; // ? Send an output to client to show file being probed.
 
-    //   try {
-    //     execSync(
-    //       `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
-    //     );
+      try {
+        execSync(
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
+        );
 
-    //     // -an >  • Disables audio recording so FFmpeg does not try to put audio into your image file.
-    //     // -vcodec copy >  • Copies the video stream without re-encoding.
-    //     // -map 0:v? >  • Maps the first video stream if it exists, making the command more robust for files without video streams.
+        // -an >  • Disables audio recording so FFmpeg does not try to put audio into your image file.
+        // -vcodec copy >  • Copies the video stream without re-encoding.
+        // -map 0:v? >  • Maps the first video stream if it exists, making the command more robust for files without video streams.
 
-    //     DB.query<SQLQueryBindings, {}>(
-    //       `UPDATE tracks SET palette = ? WHERE id = ${id}`,
-    //     ).run([await colorsFromImage(artworkPath)]);
-    //   } catch (err) {
-    //     if (err instanceof Error)
-    //       DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
-    //         path,
-    //         "ARTWORK_EXTRACTION",
-    //         err.message,
-    //       ]);
-    //   }
-    // }
+        DB.query<SQLQueryBindings, {}>(
+          `UPDATE tracks SET palette = ? WHERE id = ${id}`,
+        ).run([await colorsFromImage(artworkPath)]);
+      } catch (err) {
+        if (err instanceof Error)
+          DB.run(`INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`, [
+            path,
+            "ARTWORK_EXTRACTION",
+            err.message,
+          ]);
+      }
+    }
   }
 }
