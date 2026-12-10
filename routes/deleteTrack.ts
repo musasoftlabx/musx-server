@@ -20,7 +20,7 @@ export default async function deleteTrack(params: TParams) {
   // const fileCount = files.filter((dirent) => dirent.isFile()).length;
   // console.log(fileCount);
   //chdir(`/Music/${path}`);
-  const folder = path.split("/").pop().join("/");
+  const folder = path.split("/").pop();
   return folder;
 
   try {
