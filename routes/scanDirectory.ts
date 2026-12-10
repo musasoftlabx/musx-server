@@ -70,6 +70,7 @@ export default async function scanDirectory({
 
       try {
         if (pathTracks.includes(path)) {
+          console.log(`Updating track: ${path}`);
           DB.query<SQLQueryBindings, {}>(
             `UPDATE tracks SET 
               path=?,
