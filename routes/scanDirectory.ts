@@ -40,9 +40,11 @@ export default async function scanDirectory({
       .replaceAll("`", "\\`")
       .replaceAll("#", "\\#");
 
+    const filePath = `${musicDirectory}/${body.path}/${file}`;
+
     try {
       const stdout: any = execSync(
-        `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${body.path}/${file}"`,
+        `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${filePath}"`,
       );
       const buffer: Buffer = Buffer.from(stdout);
       const base64Data = buffer.toString("base64");
@@ -59,12 +61,12 @@ export default async function scanDirectory({
       } = metadata.format;
 
       // ? Create artwork filename from path
-      const artwork = `${path
+      const artwork = `${filePath
         .replace(`.${format_name}`, "")
         .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`; //\W+
 
       // ? Create waveform filename from path
-      const waveform = `${path
+      const waveform = `${filePath
         .replace(`.${format_name}`, "")
         .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
 
