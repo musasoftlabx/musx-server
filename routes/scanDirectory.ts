@@ -61,18 +61,19 @@ export default async function scanDirectory({
       } = metadata.format;
 
       // ? Create artwork filename from path
-      const artwork = `${filePath
-        .replace(`.${format_name}`, "")
-        .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`; //\W+
+      const artwork =
+        `${body.path}${file}`
+          .replace(`.${format_name}`, "")
+          .replace(/[^a-zA-Z0-9]/g, "_") + ".jpg"; //\W+
 
       // ? Create waveform filename from path
-      const waveform = `${filePath
-        .replace(`.${format_name}`, "")
-        .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
+      const waveform =
+        `${body.path}${file}`
+          .replace(`.${format_name}`, "")
+          .replace(/[^a-zA-Z0-9]/g, "_") + ".png";
 
       try {
         if (pathTracks.includes(`${body.path}${file}`)) {
-          console.log(`Updating track: ${body.path}${file}`);
           DB.query<SQLQueryBindings, {}>(
             `UPDATE tracks SET 
               path=?,
@@ -119,7 +120,6 @@ export default async function scanDirectory({
             `${body.path}${file}`,
           ]);
         } else {
-          console.log(`Inserting track: ${body.path}${file}`);
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
           ).run([
