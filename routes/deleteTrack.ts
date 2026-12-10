@@ -20,9 +20,8 @@ export default async function deleteTrack(params: TParams) {
   // const fileCount = files.filter((dirent) => dirent.isFile()).length;
   // console.log(fileCount);
   //chdir(`/Music/${path}`);
-  console.log(cwd() + "/" + path);
-  const parentDir = require("path").join(__dirname, "..");
-  return parentDir;
+  const folder = path.split("/").pop().join("/");
+  return folder;
 
   try {
     await unlink(`./Music/${path}`).catch((err) => {
