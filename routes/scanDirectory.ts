@@ -148,32 +148,31 @@ export default async function scanDirectory({
         // ? Extract artwork from the track using ffmpeg and update the track's palette in the database.
         const artworkPath = `./Artwork/${artwork}`;
         execSync(
-          `ffmpeg -v error -hide_banner -nostdin -y -i "${path}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
         );
         DB.query<SQLQueryBindings, {}>(
           `UPDATE tracks SET palette = ? WHERE path = ?`,
-        ).run([await colorsFromImage(artworkPath), path]);
+        ).run([await colorsFromImage(artworkPath), `${body.path}/${file}`]);
 
         // ? Generate waveform image for the track using ffmpeg.
         const waveformPath = `./Waveforms/${waveform}`;
         execSync(
-          `ffmpeg -v error -hide_banner -nostdin -y -i "${path}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
         );
         DB.query<SQLQueryBindings, {}>(
           `UPDATE tracks SET waveform = ? WHERE path = ?`,
-        ).run([waveform, path]);
+        ).run([waveform, `${body.path}/${file}`]);
       } catch (err) {
         if (err instanceof Error)
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
-          ).run([file, "DB_INSERTION", null]);
+          ).run([file, "DB_INSERTION", err.message]);
       }
     } catch (err) {
       if (err instanceof Error) {
-        DB.run(
-          `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
-          [file, "METADATA_EXTRACTION", null],
-        );
+        DB.query<SQLQueryBindings, {}>(
+          `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+        ).run([file, "METADATA_EXTRACTION", err.message]);
       }
     }
   }
