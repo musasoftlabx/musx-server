@@ -36,9 +36,9 @@ export default async function* () {
       .replaceAll("`", "\\`")}`;
     const artworkPath = `./Artwork/${artwork}`;
 
-    if (missingArtwork.includes(artwork)) {
-      console.log(`Missing artwork: ${artwork}`);
-      yield `[${dayjs().format("HH:mm:ss")}] Missing artwork: ${artwork}\n`;
+    if (missingArtwork.includes(artworkPath)) {
+      console.log(`Missing artwork: ${artworkPath}`);
+      yield `[${dayjs().format("HH:mm:ss")}] Missing artwork: ${artworkPath}\n`;
     }
 
     // ? Execute ffmpeg to extract artwork
