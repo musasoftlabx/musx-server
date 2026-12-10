@@ -9,6 +9,10 @@ import { paths } from "../utils/getStoredPaths";
 import dayjs from "dayjs";
 
 export default async function* ({ set }: Pick<Context, "set">) {
+  set.headers["Cache-Control"] = "no-cache, no-transform";
+  set.headers["X-Accel-Buffering"] = "no";
+  set.headers["X-Content-Type-Options"] = "nosniff";
+
   let count = 0;
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
@@ -38,7 +42,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
         yield `\n`;
       } catch (err) {
         if (err instanceof Error) {
-          yield `Error | [${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
+          yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
           //yield `Error. ${path}: ${err.message}`;
         }
       }
