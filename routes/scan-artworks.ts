@@ -38,7 +38,7 @@ export default async function* () {
 
     if (missingArtwork.includes(artwork)) {
       console.log(`Missing artwork: ${artwork}`);
-      continue;
+      yield `[${dayjs().format("HH:mm:ss")}] Missing artwork: ${artwork}\n`;
     }
 
     // ? Execute ffmpeg to extract artwork
