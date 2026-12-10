@@ -71,8 +71,8 @@ export default async function scanDirectory({
         .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
 
       try {
-        if (pathTracks.includes(path)) {
-          console.log(`Updating track: ${path}`);
+        if (pathTracks.includes(`${body.path}/${file}`)) {
+          console.log(`Updating track: ${body.path}/${file}`);
           DB.query<SQLQueryBindings, {}>(
             `UPDATE tracks SET 
               path=?,
@@ -97,7 +97,7 @@ export default async function scanDirectory({
               extra=?
             WHERE path=?`,
           ).run([
-            path,
+            `${body.path}/${file}`,
             tags?.title,
             tags?.album,
             tags?.album_artist,
@@ -119,11 +119,11 @@ export default async function scanDirectory({
             path,
           ]);
         } else {
-          console.log(`Inserting track: ${path}`);
+          console.log(`Inserting track: ${body.path}/${file}`);
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
           ).run([
-            path,
+            `${body.path}/${file}`,
             tags?.title,
             tags?.album,
             tags?.album_artist,
