@@ -51,6 +51,7 @@ import generateImageAI, { Prompt } from "./routes/generateImageAI";
 import dayjs from "dayjs";
 import editPlaylist, { PlaylistProps } from "./routes/editPlaylist";
 import deletePlaylist, { DeletePlaylist } from "./routes/deletePlaylist";
+import scanDirectory from "./routes/scanDirectory";
 
 init();
 
@@ -99,9 +100,7 @@ const app = new Elysia()
   .get("/scan", scan)
   .get("/scan-artworks", scanArtworks)
   .get("/scan-waveforms", scanWaveforms)
-  // .get("/scan", function* (params) {
-  //   return scan(params);
-  // })
+  .post("/scan-directory", scanDirectory)
   .get("/rescan", () => rescan())
   .get("/reset", () => reset())
   .get("/dashboard", () => dashboard())
