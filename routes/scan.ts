@@ -31,6 +31,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
         execSync(
           `ffmpeg -v error -xerror -i "${musicDirectory}/${file}" -f null -`,
         );
+        yield `success`;
       } catch (err) {
         if (err instanceof Error) {
           yield `[${dayjs().format("HH:mm:ss")}] ${path}\n`;
