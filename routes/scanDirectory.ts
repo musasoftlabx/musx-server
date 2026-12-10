@@ -32,7 +32,7 @@ export default async function scanDirectory({
 
   // ? Scan files from glob output
   for await (const path of glob.scan({
-    cwd: `${musicDirectory}${body.path}`,
+    cwd: `${musicDirectory}/${body.path}`,
   })) {
     // ? Remove special characters from filename
     const file = path
@@ -40,7 +40,7 @@ export default async function scanDirectory({
       .replaceAll("`", "\\`")
       .replaceAll("#", "\\#");
 
-    return `${musicDirectory}${body.path}`;
+    //return `${musicDirectory}/${body.path}`;
 
     try {
       const stdout: any = execSync(
@@ -176,5 +176,5 @@ export default async function scanDirectory({
     }
   }
 
-  //return pathTracks;
+  return pathTracks;
 }
