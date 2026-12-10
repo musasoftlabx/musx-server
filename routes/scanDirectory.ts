@@ -176,5 +176,5 @@ export default async function scanDirectory({
     }
   }
 
-  return pathTracks;
+  //return pathTracks;
 }
