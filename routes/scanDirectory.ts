@@ -74,7 +74,6 @@ export default async function scanDirectory({
 
       try {
         if (pathTracks.includes(`${body.path}${file}`)) {
-          console.log(`Updating track: ${body.path}${file}`);
           DB.query<SQLQueryBindings, {}>(
             `UPDATE tracks SET
               scannedOn=DateTime('now'),
@@ -154,7 +153,7 @@ export default async function scanDirectory({
         ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
 
         // ? Generate waveform image for the track using ffmpeg.
-        const waveformPath = `./Waveforms/${waveform}`;
+        const waveformPath = `./Waveform/${waveform}`;
         execSync(
           `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
         );
