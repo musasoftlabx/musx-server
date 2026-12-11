@@ -74,49 +74,53 @@ export default async function scanDirectory({
 
       try {
         if (pathTracks.includes(`${body.path}${file}`)) {
-          DB.query<SQLQueryBindings, {}>(
-            `UPDATE tracks SET
-                syncDate=DateTime('now'),
-                title=?,
-                album=?,
-                album_artist=?,
-                artist=?,
-                genre=?,
-                date=?,
-                track=?,
-                bitrate=?,
-                size=?,
-                duration=?,
-                format_name=?,
-                channels=?,
-                channel_layout=?,
-                sample_rate=?,
-                encoder=?,
-                artwork=?,
-                waveform=?,
-                extra=?
-              WHERE path=?`,
-          ).run([
-            tags?.title,
-            tags?.album,
-            tags?.album_artist,
-            tags?.artist,
-            tags?.genre,
-            tags?.date,
-            tags?.track,
-            bitrate,
-            size,
-            duration,
-            format_name,
-            metadata?.streams[0].channels ?? null,
-            metadata?.streams[0].channel_layout ?? null,
-            metadata?.streams[0].sample_rate ?? null,
-            metadata?.streams[0]?.tags?.encoder ?? null,
-            artwork,
-            waveform,
-            null,
-            `${body.path}${file}`,
-          ]);
+          try {
+            DB.query<SQLQueryBindings, {}>(
+              `UPDATE tracks SET
+                  syncDate=DateTime('now'),
+                  title=?,
+                  album=?,
+                  album_artist=?,
+                  artist=?,
+                  genre=?,
+                  date=?,
+                  track=?,
+                  bitrate=?,
+                  size=?,
+                  duration=?,
+                  format_name=?,
+                  channels=?,
+                  channel_layout=?,
+                  sample_rate=?,
+                  encoder=?,
+                  artwork=?,
+                  waveform=?,
+                  extra=?
+                WHERE path=?`,
+            ).run([
+              tags?.title,
+              tags?.album,
+              tags?.album_artist,
+              tags?.artist,
+              tags?.genre,
+              tags?.date,
+              tags?.track,
+              bitrate,
+              size,
+              duration,
+              format_name,
+              metadata?.streams[0].channels ?? null,
+              metadata?.streams[0].channel_layout ?? null,
+              metadata?.streams[0].sample_rate ?? null,
+              metadata?.streams[0]?.tags?.encoder ?? null,
+              artwork,
+              waveform,
+              null,
+              `${body.path}${file}`,
+            ]);
+          } catch (err) {
+            console.error(err.message);
+          }
         } else {
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
