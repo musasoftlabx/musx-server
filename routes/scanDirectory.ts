@@ -77,7 +77,6 @@ export default async function scanDirectory({
           try {
             DB.query<SQLQueryBindings, {}>(
               `UPDATE tracks SET
-                  syncDate=DateTime('now'),
                   title=?,
                   album=?,
                   album_artist=?,
