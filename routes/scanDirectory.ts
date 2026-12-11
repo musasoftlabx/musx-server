@@ -79,22 +79,21 @@ export default async function scanDirectory({
               `UPDATE tracks SET
                   title=?,
                   album=?,
-                  album_artist=?,
+                  albumArtist=?,
                   artist=?,
                   genre=?,
-                  date=?,
+                  year=?,
                   track=?,
                   bitrate=?,
                   size=?,
                   duration=?,
-                  format_name=?,
+                  format=?,
                   channels=?,
-                  channel_layout=?,
-                  sample_rate=?,
+                  channelLayout=?,
+                  sampleRate=?,
                   encoder=?,
                   artwork=?,
                   waveform=?,
-                  extra=?
                 WHERE path=?`,
             ).run([
               tags?.title,
@@ -114,7 +113,6 @@ export default async function scanDirectory({
               metadata?.streams[0]?.tags?.encoder ?? null,
               artwork,
               waveform,
-              null,
               `${body.path}${file}`,
             ]);
           } catch (err) {
