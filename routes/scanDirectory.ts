@@ -80,7 +80,7 @@ export default async function scanDirectory({
                   title=?,
                   album=?,
                   albumArtist=?,
-                  artist=?,
+                  artists=?,
                   genre=?,
                   year=?,
                   track=?,
