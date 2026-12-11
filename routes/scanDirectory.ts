@@ -144,13 +144,15 @@ export default async function scanDirectory({
         }
 
         // ? Extract artwork from the track using ffmpeg and update the track's palette in the database.
-        const artworkPath = `./Artwork/${artwork}`;
-        execSync(
-          `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
-        );
-        DB.query<SQLQueryBindings, {}>(
-          `UPDATE tracks SET palette = ? WHERE path = ?`,
-        ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
+        // const artworkPath = `./Artwork/${artwork}`;
+        // execSync(
+        //   `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
+        // );
+        // DB.query<SQLQueryBindings, {}>(
+        //   `UPDATE tracks SET palette = ? WHERE path = ?`,
+        // ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
+
+        console.log(`Processing file: ${filePath}: ${waveform}`);
 
         // ? Generate waveform image for the track using ffmpeg.
         execSync(
