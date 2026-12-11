@@ -74,7 +74,6 @@ export default async function scanDirectory({
 
       try {
         if (pathTracks.includes(`${body.path}${file}`)) {
-          console.log(`Updating track: ${tags?.genre}, `);
           DB.query<SQLQueryBindings, {}>(
             `UPDATE tracks SET
               scannedOn=DateTime('now'),
@@ -118,8 +117,8 @@ export default async function scanDirectory({
             null,
             `${body.path}${file}`,
           ]);
+          console.log(`Updated track: ${body.path}${file}`);
         } else {
-          console.log(`Inserting track: ${body.path}${file}`);
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
           ).run([
