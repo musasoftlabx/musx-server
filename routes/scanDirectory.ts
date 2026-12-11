@@ -153,13 +153,9 @@ export default async function scanDirectory({
         ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
 
         // ? Generate waveform image for the track using ffmpeg.
-        const waveformPath = `./Waveform/${waveform}`;
         execSync(
-          `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -filter_complex showwavespic -frames:v 1 "./Waveform/${waveform}"`,
         );
-        DB.query<SQLQueryBindings, {}>(
-          `UPDATE tracks SET waveform = ? WHERE path = ?`,
-        ).run([waveform, `${body.path}${file}`]);
       } catch (err) {
         if (err instanceof Error)
           DB.query<SQLQueryBindings, {}>(
