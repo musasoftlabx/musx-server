@@ -93,7 +93,7 @@ export default async function scanDirectory({
                   sampleRate=?,
                   encoder=?,
                   artwork=?,
-                  waveform=?,
+                  waveform=?
                 WHERE path=?`,
             ).run([
               tags?.title,
