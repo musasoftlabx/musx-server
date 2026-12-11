@@ -74,10 +74,9 @@ export default async function scanDirectory({
 
       try {
         if (pathTracks.includes(`${body.path}${file}`)) {
-          try {
-            DB.query<SQLQueryBindings, {}>(
-              `UPDATE tracks SET
-                scannedOn=DateTime('now'),
+          DB.query<SQLQueryBindings, {}>(
+            `UPDATE tracks SET
+                syncDate=DateTime('now'),
                 title=?,
                 album=?,
                 album_artist=?,
@@ -97,33 +96,27 @@ export default async function scanDirectory({
                 waveform=?,
                 extra=?
               WHERE path=?`,
-            ).run([
-              tags?.title,
-              tags?.album,
-              tags?.album_artist,
-              tags?.artist,
-              tags?.genre,
-              tags?.date,
-              tags?.track,
-              bitrate,
-              size,
-              duration,
-              format_name,
-              metadata?.streams[0].channels ?? null,
-              metadata?.streams[0].channel_layout ?? null,
-              metadata?.streams[0].sample_rate ?? null,
-              metadata?.streams[0]?.tags?.encoder ?? null,
-              artwork,
-              waveform,
-              null,
-              `${body.path}${file}`,
-            ]);
-          } catch (updateErr) {
-            console.error(
-              `Failed to update track ${body.path}${file}:`,
-              updateErr,
-            );
-          }
+          ).run([
+            tags?.title,
+            tags?.album,
+            tags?.album_artist,
+            tags?.artist,
+            tags?.genre,
+            tags?.date,
+            tags?.track,
+            bitrate,
+            size,
+            duration,
+            format_name,
+            metadata?.streams[0].channels ?? null,
+            metadata?.streams[0].channel_layout ?? null,
+            metadata?.streams[0].sample_rate ?? null,
+            metadata?.streams[0]?.tags?.encoder ?? null,
+            artwork,
+            waveform,
+            null,
+            `${body.path}${file}`,
+          ]);
         } else {
           DB.query<SQLQueryBindings, {}>(
             `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
@@ -151,15 +144,15 @@ export default async function scanDirectory({
         }
 
         // ? Extract artwork from the track using ffmpeg and update the track's palette in the database.
-        // const artworkPath = `./Artwork/${artwork}`;
-        // execSync(
-        //   `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
-        // );
-        // DB.query<SQLQueryBindings, {}>(
-        //   `UPDATE tracks SET palette = ? WHERE path = ?`,
-        // ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
+        const artworkPath = `./Artwork/${artwork}`;
+        execSync(
+          `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
+        );
+        DB.query<SQLQueryBindings, {}>(
+          `UPDATE tracks SET palette = ? WHERE path = ?`,
+        ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
 
-        console.log(`Processing file: ${filePath}: ${waveform}`);
+        //console.log(`Processing file: ${filePath}: ${waveform}`);
 
         // ? Generate waveform image for the track using ffmpeg.
         execSync(
