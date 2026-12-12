@@ -1127,6 +1127,7 @@ body:not(.no-lyrics) .footer {
 
 #progress img {
   width: 100%;
+  border-right: #fff solid 3px;
   filter: drop-shadow(var(--track-width) 0 0 var(--waveform-color));
 }
 
@@ -1134,6 +1135,7 @@ body:not(.no-lyrics) .footer {
   position: absolute;
   width: 100%;
   overflow: hidden;
+  border-right: #fff solid 3px;
   background: transparent;
   clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
 }
