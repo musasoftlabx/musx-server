@@ -1124,7 +1124,7 @@ body:not(.no-lyrics) .footer {
   width: 100%;
   background-image: linear-gradient(
     to right,
-    rgb(205, 205, 205),
+    rgb(93, 93, 93),
     rgb(205, 205, 205)
   );
   background-size: 100% 100%;
