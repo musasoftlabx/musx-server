@@ -475,14 +475,16 @@ async function updateWaveform(media) {
 
   // Fall back to the plain bar if the image can't be loaded
   progressTrack.classList.add("no-waveform");
-  waveformImg.onload = () => {
+
+  const img = new Image();
+  img.onload = () => {
     progressTrack.classList.remove("no-waveform");
+    waveformImg.style.backgroundImage = `url('${waveformUrl}')`;
+    progressImg.style.backgroundImage = `url('${waveformUrl}')`;
     syncWaveformWidth();
   };
-  waveformImg.onerror = () => progressTrack.classList.add("no-waveform");
-  waveformImg.src = waveformUrl;
-  progressImg.src = waveformUrl;
-  syncWaveformWidth();
+  img.onerror = () => progressTrack.classList.add("no-waveform");
+  img.src = waveformUrl;
 }
 
 function syncWaveformWidth() {
