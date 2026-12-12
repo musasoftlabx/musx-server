@@ -487,21 +487,10 @@ async function updateWaveform(media) {
       "--progress-mask-image",
       `url('${waveformUrl}')`,
     );
-    //progressImg.style.backgroundImage = `url('${waveformUrl}')`;
-    syncWaveformWidth();
   };
   img.onerror = () => progressTrack.classList.add("no-waveform");
   img.src = waveformUrl;
 }
-
-function syncWaveformWidth() {
-  progressTrack.style.setProperty(
-    "--track-width",
-    `${progressTrack.clientWidth}px`,
-  );
-}
-
-window.addEventListener("resize", syncWaveformWidth);
 
 // Progress updates
 playerManager.addEventListener(
@@ -511,7 +500,7 @@ playerManager.addEventListener(
     const duration = playerManager.getDurationSec();
 
     if (!Number.isFinite(duration) || duration <= 0) {
-      progress.style.width = "0%";
+      progress.style.setProperty("--progress", "0%");
       elapsed.textContent = formatTime(current);
       total.textContent = "LIVE";
       return;
@@ -519,7 +508,7 @@ playerManager.addEventListener(
 
     const percentage = Math.min(100, Math.max(0, (current / duration) * 100));
 
-    progress.style.width = `${percentage}%`;
+    progress.style.setProperty("--progress", `${percentage}%`);
 
     syncLyrics(current);
 
