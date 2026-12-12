@@ -479,8 +479,15 @@ async function updateWaveform(media) {
   const img = new Image();
   img.onload = () => {
     progressTrack.classList.remove("no-waveform");
-    waveformImg.style.backgroundImage = `url('${waveformUrl}')`;
-    progressImg.style.backgroundImage = `url('${waveformUrl}')`;
+    waveformImg.style.setProperty(
+      "--waveform-mask-image",
+      `url('${waveformUrl}')`,
+    );
+    progressImg.style.setProperty(
+      "--progress-mask-image",
+      `url('${waveformUrl}')`,
+    );
+    //progressImg.style.backgroundImage = `url('${waveformUrl}')`;
     syncWaveformWidth();
   };
   img.onerror = () => progressTrack.classList.add("no-waveform");
