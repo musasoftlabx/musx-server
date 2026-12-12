@@ -1131,9 +1131,11 @@ body:not(.no-lyrics) .footer {
 }
 
 #progress {
-  width: 0%;
+  position: absolute;
+  width: 100%;
   overflow: hidden;
   background: transparent;
+  clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
 }
 
 .progress-track.no-waveform #waveform,
