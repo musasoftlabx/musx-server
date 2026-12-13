@@ -496,14 +496,13 @@ body {
   align-items: center;
   gap: 5px;
   margin-top: 5px;
-
   color: var(--muted);
   font-size: 16px;
 }
 
 .album-detail {
   align-items: stretch;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6));
 }
 
@@ -1031,7 +1030,7 @@ body:not(.no-lyrics) #title {
   white-space: nowrap;
   font-size: 24px;
   margin: 0;
-  margin-top: -7px;
+  margin-top: -5px;
   background: linear-gradient(105deg, #e6ce81, #d6afea 85%);
   -webkit-background-clip: text;
   background-clip: text;
