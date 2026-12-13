@@ -677,7 +677,6 @@ body.no-lyrics #title {
   aspect-ratio: 3 / 2;
   flex-shrink: 0;
   filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.7));
-  margin-top: 20px;
 }
 
 .album-disc {
