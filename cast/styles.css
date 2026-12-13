@@ -503,7 +503,7 @@ body {
 
 .album-detail {
   align-items: stretch;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
   filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6));
 }
 
@@ -1026,7 +1026,7 @@ body:not(.no-lyrics) .title-marquee {
 }
 
 body:not(.no-lyrics) #title {
-  font-family: "JetBrainsMono-Regular", sans-serif;
+  font-family: "JetBrains Mono Bold", sans-serif;
   width: max-content;
   white-space: nowrap;
   font-size: 24px;
