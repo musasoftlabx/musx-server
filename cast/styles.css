@@ -628,7 +628,7 @@ body.no-lyrics #title {
   margin-top: -1.7em;
   margin-left: 2.5em;
   transform: scaleY(0.7);
-  background: linear-gradient(to right, #ffffff, #995cda);
+  background: linear-gradient(to right, #ffffff, #ab82d7);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
