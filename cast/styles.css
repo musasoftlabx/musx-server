@@ -1063,7 +1063,7 @@ body:not(.no-lyrics) #album {
 
 body:not(.no-lyrics) .footer {
   font-size: 20px;
-  margin-bottom: -10px;
+  margin-bottom: -5px;
 }
 
 .footer {
