@@ -1067,7 +1067,7 @@ body:not(.no-lyrics) .footer {
 
 .footer {
   width: 100%;
-  margin-top: 20px;
+  margin-bottom: -15px;
 }
 
 .progress-section {
