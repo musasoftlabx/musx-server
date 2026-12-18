@@ -148,7 +148,7 @@ const app = new Elysia()
   // .onError(({ code, error, path }) => {
   //   return `${path} ${error} ${code}`;
   // })
-  .listen(3030);
+  .listen({ port: 3030, idleTimeout: 60000 });
 
 console.log(
   `🦊 Elysia is running at http://${app.server?.hostname}:${app.server?.port}`,
