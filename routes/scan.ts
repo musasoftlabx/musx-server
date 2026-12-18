@@ -34,6 +34,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
 
       count++;
 
+      console.log("scanning...");
       yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file} ${pathTracks.includes(file)}\n`;
 
       // count++;
