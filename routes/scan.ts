@@ -32,6 +32,10 @@ export default async function* ({ set }: Pick<Context, "set">) {
         .replaceAll("`", "\\`")
         .replaceAll("#", "\\#");
 
+      count++;
+
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file} ${pathTracks.includes(file)}\n`;
+
       // count++;
 
       // try {
@@ -49,7 +53,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
       // }
 
       // ? If file has been scanned previously, ignore. Else, probe it
-      if (!pathTracks.includes(path)) {
+      /* if (!pathTracks.includes(file)) {
         try {
           count++;
           yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
@@ -122,7 +126,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
             );
           }
         }
-      }
+      } */
     }
   } catch (error) {
     yield `Error. ${musicDirectory}: ${error instanceof Error ? error.message : String(error)}`;
