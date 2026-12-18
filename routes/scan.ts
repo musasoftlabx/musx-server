@@ -27,14 +27,14 @@ export default async function* ({ set }: Pick<Context, "set">) {
     // ? Scan files from glob output
     for await (const path of glob.scan({ cwd: musicDirectory })) {
       // ? Remove special characters from filename
-      const file = path
-        .replaceAll("$", "\\$")
-        .replaceAll("`", "\\`")
-        .replaceAll("#", "\\#");
+      // const file = path
+      //   .replaceAll("$", "\\$")
+      //   .replaceAll("`", "\\`")
+      //   .replaceAll("#", "\\#");
 
       count++;
 
-      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file} ${pathTracks.includes(file)}\n`;
+      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path} ${pathTracks.includes(path)}\n`;
 
       // count++;
 
