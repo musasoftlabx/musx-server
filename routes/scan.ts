@@ -124,8 +124,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
       }
 
       if (count === pathTracks.length) {
-        yield `Finished scanning. Cleaning up missing files.`;
-        //yield `Finished scanning. Beggining artwork and waveform processing.`;
+        yield `Finished scanning. Cleaning up missing files...`;
 
         // ? Delete from DB if file not found
         for await (const {
@@ -150,6 +149,10 @@ export default async function* ({ set }: Pick<Context, "set">) {
             await unlink(`./Waveform/${waveform}`);
           }
         }
+
+        yield `Cleanup complete!`;
+
+        yield `Processing artwork...`;
       }
     }
   } catch (error) {
