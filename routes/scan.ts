@@ -26,17 +26,12 @@ export default async function* ({ set }: Pick<Context, "set">) {
   try {
     // ? Scan files from glob output
     for await (const path of glob.scan({ cwd: musicDirectory })) {
-      // ? Remove special characters from filename
-      const file = path
-        .replaceAll("$", "\\$")
-        .replaceAll("`", "\\`")
-        .replaceAll("#", "\\#");
-
-      count++;
-
-      yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file} ${pathTracks.includes(file)}\n`;
-
-      // count++;
+      // // ? Replace '#' with '' in filenames within the music directory
+      // if (path.includes("#"))
+      //   execSync(
+      //     `for f in *\\#*; do [ -e "$f" ] || continue; mv -n -- "$f" "$(printf '%s' "$f" | sed 's/#//g')"; done;`,
+      //     { cwd: musicDirectory },
+      //   );
 
       // try {
       //   execSync(
@@ -53,13 +48,13 @@ export default async function* ({ set }: Pick<Context, "set">) {
       // }
 
       // ? If file has been scanned previously, ignore. Else, probe it
-      /* if (!pathTracks.includes(file)) {
+      if (!pathTracks.includes(path)) {
         try {
           count++;
-          yield `[${dayjs().format("HH:mm:ss")}] ${count}.${path}\n`; // ? Send an output to client to show file being probed.
+          yield `[${dayjs().format("HH:mm:ss")}] ${count}/${pathTracks.length}.${path}\n`; // ? Send an output to client to show file being probed.
 
           const stdout: any = execSync(
-            `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${file}"`,
+            `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${path}"`,
           );
           const buffer: Buffer = Buffer.from(stdout);
           const base64Data = buffer.toString("base64");
@@ -114,7 +109,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
             if (err instanceof Error)
               DB.query<SQLQueryBindings, {}>(
                 `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
-              ).run([file, "DB_INSERTION", null]);
+              ).run([path, "DB_INSERTION", err.message]);
           }
         } catch (err) {
           if (err instanceof Error) {
@@ -122,29 +117,42 @@ export default async function* ({ set }: Pick<Context, "set">) {
 
             DB.run(
               `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
-              [file, "METADATA_EXTRACTION", null],
+              [path, "METADATA_EXTRACTION", err.message],
             );
           }
         }
-      } */
+      }
+
+      if (count === pathTracks.length) {
+        yield `Finished scanning. Cleaning up missing files.`;
+        //yield `Finished scanning. Beggining artwork and waveform processing.`;
+
+        // ? Delete from DB if file not found
+        for await (const {
+          id,
+          path,
+          artwork,
+          waveform,
+          title,
+          artists,
+        } of paths) {
+          if (!existsSync(`${musicDirectory}/${path}`)) {
+            yield `[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`;
+
+            DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+            DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+              path,
+              title,
+              artists,
+              dateTime,
+            ]);
+            await unlink(`./Artwork/${artwork}`);
+            await unlink(`./Waveform/${waveform}`);
+          }
+        }
+      }
     }
   } catch (error) {
-    console.log(error?.message);
     yield `Error. ${musicDirectory}: ${error instanceof Error ? error.message : String(error)}`;
-  } finally {
-    // ? Delete from DB if file not found
-    // for await (const { id, path, artwork, waveform, title, artists } of paths) {
-    //   if (!existsSync(`${musicDirectory}/${path}`)) {
-    //     DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-    //     DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-    //       path,
-    //       title,
-    //       artists,
-    //       dateTime,
-    //     ]);
-    //     await unlink(`./Artwork/${artwork}`);
-    //     await unlink(`./Waveform/${waveform}`);
-    //   }
-    // }
   }
 }
