@@ -96,16 +96,18 @@ const app = new Elysia()
   .onAfterHandle({ as: "global" }, ({ set }) => {
     set.headers["Access-Control-Allow-Origin"] = "*";
   })
-  .get("/html", () => scanner())
-  .get("/scanner", () => Bun.file("scanner.tsx"))
-  .get("/scan", scan)
-  //.ws("/scan-ws", scanWebSocket)
-  .ws("/scan-ws", {
+  // WebSocket endpoint for scanning
+  .ws("/scan", {
     message: (ws, message) => {
       console.log("Hey Muusa:", message);
       ws.send(message);
     },
   })
+  .get("/html", () => scanner())
+  .get("/scanner", () => Bun.file("scanner.tsx"))
+  //.get("/scan", scan)
+  //.ws("/scan-ws", scanWebSocket)
+
   .get("/scan-artworks", scanArtworks)
   .get("/scan-waveforms", scanWaveforms)
   .post("/scanDirectory", scanDirectory)
