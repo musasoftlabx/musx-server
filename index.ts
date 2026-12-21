@@ -98,6 +98,9 @@ const app = new Elysia()
   })
   // WebSocket endpoint for scanning
   .ws("/scan", {
+    close: (ws) => {
+      console.log("Client disconnected");
+    },
     message: (ws, message) => {
       console.log("Hey Muusa:");
       ws.send(message);
