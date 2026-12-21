@@ -54,80 +54,78 @@ export default async function* ({ set }: Pick<Context, "set">) {
 
       // ? If file has been scanned previously, ignore. Else, probe it
       if (!pathTracks.includes(path)) {
-        index++;
-        yield `[${dayjs().format("HH:mm:ss")}] ${index}/${pathTracks.length}.${path}\n`;
-        // try {
-        //   count++;
-        //   yield `[${dayjs().format("HH:mm:ss")}] ${count}/${pathTracks.length}.${path}\n`; // ? Send an output to client to show file being probed.
+        try {
+          index++;
+          yield `[${dayjs().format("HH:mm:ss")}] ${index}/${pathTracks.length}.${path}\n`; // ? Send an output to client to show file being probed.
 
-        //   const stdout: any = execSync(
-        //     `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${path}"`,
-        //   );
-        //   const buffer: Buffer = Buffer.from(stdout);
-        //   const base64Data = buffer.toString("base64");
-        //   const jsonString = atob(base64Data);
-        //   const metadata = JSON.parse(jsonString);
+          const stdout: any = execSync(
+            `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${path}"`,
+          );
+          const buffer: Buffer = Buffer.from(stdout);
+          const base64Data = buffer.toString("base64");
+          const jsonString = atob(base64Data);
+          const metadata = JSON.parse(jsonString);
 
-        //   // ? Destructure format from metadata
-        //   const {
-        //     tags,
-        //     bit_rate: bitrate,
-        //     size,
-        //     duration,
-        //     format_name,
-        //   } = metadata.format;
+          // ? Destructure format from metadata
+          const {
+            tags,
+            bit_rate: bitrate,
+            size,
+            duration,
+            format_name,
+          } = metadata.format;
 
-        //   // ? Create artwork filename from path
-        //   const artwork = `${path
-        //     .replace(`.${format_name}`, "")
-        //     .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`; //\W+
+          // ? Create artwork filename from path
+          const artwork = `${path
+            .replace(`.${format_name}`, "")
+            .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`; //\W+
 
-        //   // ? Create waveform filename from path
-        //   const waveform = `${path
-        //     .replace(`.${format_name}`, "")
-        //     .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
+          // ? Create waveform filename from path
+          const waveform = `${path
+            .replace(`.${format_name}`, "")
+            .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
 
-        //   // ? Insert record to DB
-        //   try {
-        //     DB.query<SQLQueryBindings, {}>(
-        //       `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
-        //     ).run([
-        //       path,
-        //       tags?.title,
-        //       tags?.album,
-        //       tags?.album_artist,
-        //       tags?.artist,
-        //       tags?.genre,
-        //       tags?.date,
-        //       tags?.track,
-        //       bitrate,
-        //       size,
-        //       duration,
-        //       format_name,
-        //       metadata?.streams[0].channels ?? null,
-        //       metadata?.streams[0].channel_layout ?? null,
-        //       metadata?.streams[0].sample_rate ?? null,
-        //       metadata?.streams[0]?.tags?.encoder ?? null,
-        //       artwork,
-        //       waveform,
-        //       null,
-        //     ]);
-        //   } catch (err) {
-        //     if (err instanceof Error)
-        //       DB.query<SQLQueryBindings, {}>(
-        //         `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
-        //       ).run([path, "DB_INSERTION", err.message]);
-        //   }
-        // } catch (err) {
-        //   if (err instanceof Error) {
-        //     yield `Error. ${path}: ${err.message}`;
+          // ? Insert record to DB
+          // try {
+          //   DB.query<SQLQueryBindings, {}>(
+          //     `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
+          //   ).run([
+          //     path,
+          //     tags?.title,
+          //     tags?.album,
+          //     tags?.album_artist,
+          //     tags?.artist,
+          //     tags?.genre,
+          //     tags?.date,
+          //     tags?.track,
+          //     bitrate,
+          //     size,
+          //     duration,
+          //     format_name,
+          //     metadata?.streams[0].channels ?? null,
+          //     metadata?.streams[0].channel_layout ?? null,
+          //     metadata?.streams[0].sample_rate ?? null,
+          //     metadata?.streams[0]?.tags?.encoder ?? null,
+          //     artwork,
+          //     waveform,
+          //     null,
+          //   ]);
+          // } catch (err) {
+          //   if (err instanceof Error)
+          //     DB.query<SQLQueryBindings, {}>(
+          //       `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+          //     ).run([path, "DB_INSERTION", err.message]);
+          // }
+        } catch (err) {
+          if (err instanceof Error) {
+            yield `Error. ${path}: ${err.message}`;
 
-        //     DB.run(
-        //       `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
-        //       [path, "METADATA_EXTRACTION", err.message],
-        //     );
-        //   }
-        // }
+            DB.run(
+              `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
+              [path, "METADATA_EXTRACTION", err.message],
+            );
+          }
+        }
       }
 
       if (index === scannedPaths.length - 1) {
