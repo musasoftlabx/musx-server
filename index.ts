@@ -16,6 +16,7 @@ import playlists from "./routes/playlists";
 import createPlaylistWithTrack from "./routes/createPlaylistWithTrack";
 import createPlaylist, { CreatePlaylist } from "./routes/createPlaylist";
 import scan from "./routes/scan";
+import { scanWebSocket } from "./routes/scan-ws";
 import scanWaveforms from "./routes/scan-waveforms";
 import scanArtworks from "./routes/scan-artworks";
 import rescan from "./routes/rescan";
@@ -98,6 +99,7 @@ const app = new Elysia()
   .get("/html", () => scanner())
   .get("/scanner", () => Bun.file("scanner.tsx"))
   .get("/scan", scan)
+  .ws("/scan-ws", scanWebSocket)
   .get("/scan-artworks", scanArtworks)
   .get("/scan-waveforms", scanWaveforms)
   .post("/scanDirectory", scanDirectory)
