@@ -25,7 +25,12 @@ export default async function* ({ set }: Pick<Context, "set">) {
 
   try {
     // ? Scan files from glob output
-    for await (const path of glob.scan({ cwd: musicDirectory })) {
+    const scannedPaths = await Array.fromAsync(
+      glob.scan({ cwd: musicDirectory }),
+    );
+
+    for (let index = 0; index < scannedPaths.length; index++) {
+      const path = scannedPaths[index];
       // // ? Replace '#' with '' in filenames within the music directory
       // if (path.includes("#"))
       //   execSync(
@@ -125,32 +130,32 @@ export default async function* ({ set }: Pick<Context, "set">) {
         // }
       }
 
-      if (count === pathTracks.length) {
+      if (index === scannedPaths.length - 1) {
         yield `Finished scanning. Cleaning up missing files...`;
 
         // ? Delete from DB if file not found
-        for await (const {
-          id,
-          path,
-          artwork,
-          waveform,
-          title,
-          artists,
-        } of paths) {
-          if (!existsSync(`${musicDirectory}/${path}`)) {
-            yield `[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`;
+        // for await (const {
+        //   id,
+        //   path,
+        //   artwork,
+        //   waveform,
+        //   title,
+        //   artists,
+        // } of paths) {
+        //   if (!existsSync(`${musicDirectory}/${path}`)) {
+        //     yield `[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`;
 
-            DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-            DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-              path,
-              title,
-              artists,
-              dateTime,
-            ]);
-            await unlink(`./Artwork/${artwork}`);
-            await unlink(`./Waveform/${waveform}`);
-          }
-        }
+        //     DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+        //     DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+        //       path,
+        //       title,
+        //       artists,
+        //       dateTime,
+        //     ]);
+        //     await unlink(`./Artwork/${artwork}`);
+        //     await unlink(`./Waveform/${waveform}`);
+        //   }
+        // }
 
         yield `Cleanup complete!`;
 
