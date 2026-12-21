@@ -99,7 +99,7 @@ const app = new Elysia()
   // WebSocket endpoint for scanning
   .ws("/scan", {
     message: (ws, message) => {
-      console.log("Hey Muusa:", message);
+      console.log("Hey Muusa:");
       ws.send(message);
     },
   })
