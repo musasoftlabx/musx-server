@@ -98,7 +98,7 @@ const app = new Elysia()
   })
   // WebSocket endpoint for scanning
   .ws("/scan", {
-    open: (ws) => void runScan(ws),
+    open: (ws) => runScan(ws),
   })
   .get("/html", () => scanner())
   .get("/scanner", () => Bun.file("scanner.tsx"))
