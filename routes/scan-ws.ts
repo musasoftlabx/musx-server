@@ -90,8 +90,8 @@ export async function runScan(ws: ScanSocket) {
   }
 }
 
-export const scanWebSocket = {
-  open(ws: ScanSocket) {
-    void runScan(ws);
-  },
-};
+// export const scanWebSocket = {
+//   open(ws: ScanSocket) {
+//     void runScan(ws);
+//   },
+// };
