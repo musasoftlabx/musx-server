@@ -99,7 +99,12 @@ const app = new Elysia()
   .get("/html", () => scanner())
   .get("/scanner", () => Bun.file("scanner.tsx"))
   .get("/scan", scan)
-  .ws("/scan-ws", scanWebSocket)
+  //.ws("/scan-ws", scanWebSocket)
+  .ws("/scan-ws", {
+    message: (ws, message) => {
+      console.log("Hey Muusa:", message);
+    },
+  })
   .get("/scan-artworks", scanArtworks)
   .get("/scan-waveforms", scanWaveforms)
   .post("/scanDirectory", scanDirectory)

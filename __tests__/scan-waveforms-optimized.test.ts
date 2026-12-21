@@ -3,7 +3,15 @@ import { Database } from "bun:sqlite";
 import { Elysia, type Context } from "elysia";
 import * as childProcess from "node:child_process";
 import type { ExecFileOptionsWithStringEncoding } from "node:child_process";
-import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -17,14 +25,17 @@ let useRealFfmpeg = false;
 let shortenTimeout = false;
 
 const fixtureExecFile = Object.assign(
-  () => { throw new Error("Use the promisified subprocess interface"); },
+  () => {
+    throw new Error("Use the promisified subprocess interface");
+  },
   {
     [promisify.custom]: (
       file: string,
       args: string[],
       options: ExecFileOptionsWithStringEncoding,
     ) => {
-      if (file !== "ffmpeg" || useRealFfmpeg) return runFile(file, args, options);
+      if (file !== "ffmpeg" || useRealFfmpeg)
+        return runFile(file, args, options);
       if (shortenTimeout) {
         expect(options.timeout).toBe(5 * 60_000);
       }
@@ -41,7 +52,7 @@ mock.module("node:child_process", () => ({
   execFile: fixtureExecFile,
 }));
 mock.module("../index", () => ({ DB }));
-const { default: scan } = await import("./scan-waveforms");
+const { default: scan } = await import("../routes/scan-waveforms");
 
 const fakeFfmpeg = `
 import { appendFileSync, writeFileSync } from "node:fs";
@@ -91,9 +102,16 @@ function context(): Pick<Context, "set"> {
   return { set: { headers: {} } };
 }
 
-async function addTrack(path: string, waveform: string | null, plan: object = {}) {
+async function addTrack(
+  path: string,
+  waveform: string | null,
+  plan: object = {},
+) {
   await writeFile(join("Music", path), JSON.stringify(plan));
-  DB.query("INSERT INTO tracks (path, waveform) VALUES (?, ?)").run(path, waveform);
+  DB.query("INSERT INTO tracks (path, waveform) VALUES (?, ?)").run(
+    path,
+    waveform,
+  );
 }
 
 async function collect() {
@@ -111,11 +129,13 @@ interface Event {
 
 async function events(): Promise<Event[]> {
   return (await readFile("events.jsonl", "utf8"))
-    .trim().split("\n").map((line) => JSON.parse(line));
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
 }
 
 test("keeps two workers busy, skips completed outputs and preserves shell-special filenames", async () => {
-  await addTrack('slow "$`\' track.flac', "slow.png", { delay: 500 });
+  await addTrack("slow \"$`' track.flac", "slow.png", { delay: 500 });
   await addTrack("fast.aac", "fast.png");
   await addTrack("third.m4a", "third.png");
   await addTrack("existing.mp3", "existing.png", { mode: "fail" });
@@ -129,7 +149,9 @@ test("keeps two workers busy, skips completed outputs and preserves shell-specia
     clearInterval(timer);
   }
   expect(messages).toHaveLength(3);
-  expect(messages.some((message) => message.includes("existing.mp3"))).toBe(false);
+  expect(messages.some((message) => message.includes("existing.mp3"))).toBe(
+    false,
+  );
   expect(messages.some((message) => message.startsWith("Error."))).toBe(false);
   expect(ticks).toBeGreaterThan(2);
   expect(await readFile("Waveform/existing.png", "utf8")).toBe("unchanged");
@@ -145,11 +167,20 @@ test("keeps two workers busy, skips completed outputs and preserves shell-specia
   }
   expect(maximum).toBe(2);
   expect(active).toBe(0);
-  expect(log.findIndex((entry) => entry.kind === "start" && entry.input.endsWith("third.m4a")))
-    .toBeLessThan(log.findIndex((entry) => entry.kind === "end" && entry.input.includes("slow")));
+  expect(
+    log.findIndex(
+      (entry) => entry.kind === "start" && entry.input.endsWith("third.m4a"),
+    ),
+  ).toBeLessThan(
+    log.findIndex(
+      (entry) => entry.kind === "end" && entry.input.includes("slow"),
+    ),
+  );
   expect(await collect()).toEqual([]);
   expect(await events()).toEqual(log);
-  expect((await readdir("Waveform")).some((path) => path.startsWith(".waveform-"))).toBe(false);
+  expect(
+    (await readdir("Waveform")).some((path) => path.startsWith(".waveform-")),
+  ).toBe(false);
 });
 
 test("records decoding and empty-output errors, cleans temporary files and retries failures", async () => {
@@ -157,14 +188,25 @@ test("records decoding and empty-output errors, cleans temporary files and retri
   await addTrack("empty.mp3", "empty.png", { mode: "empty" });
   await addTrack("good.mp3", "good.png");
   const messages = await collect();
-  expect(messages.filter((message) => message.startsWith("Error."))).toHaveLength(2);
-  expect(DB.query<{ error: string }, []>("SELECT error FROM scanErrors").all()
-    .some((row) => row.error.includes("fixture decoding failure"))).toBe(true);
+  expect(
+    messages.filter((message) => message.startsWith("Error.")),
+  ).toHaveLength(2);
+  expect(
+    DB.query<{ error: string }, []>("SELECT error FROM scanErrors")
+      .all()
+      .some((row) => row.error.includes("fixture decoding failure")),
+  ).toBe(true);
   expect(await readdir("Waveform")).toEqual(["good.png"]);
   await writeFile("Music/bad.mp3", "{}");
   await writeFile("Music/empty.mp3", "{}");
-  expect((await collect()).filter((message) => message.startsWith("Error."))).toEqual([]);
-  expect((await readdir("Waveform")).sort()).toEqual(["bad.png", "empty.png", "good.png"]);
+  expect(
+    (await collect()).filter((message) => message.startsWith("Error.")),
+  ).toEqual([]);
+  expect((await readdir("Waveform")).sort()).toEqual([
+    "bad.png",
+    "empty.png",
+    "good.png",
+  ]);
 });
 
 test("kills timed-out FFmpeg processes and never publishes their partial output", async () => {
@@ -173,14 +215,21 @@ test("kills timed-out FFmpeg processes and never publishes their partial output"
   const start = Date.now();
   const messages = await collect();
   expect(Date.now() - start).toBeLessThan(2000);
-  expect(messages.filter((message) => message.startsWith("Error."))).toHaveLength(1);
+  expect(
+    messages.filter((message) => message.startsWith("Error.")),
+  ).toHaveLength(1);
   expect(DB.query("SELECT operation FROM scanErrors").all()).toEqual([
     { operation: "WAVEFORM_EXTRACTION" },
   ]);
   expect(await readdir("Waveform")).toEqual([]);
   const [entry] = await events();
   expect(() => process.kill(entry.pid, 0)).toThrow();
-  expect(await access(".waveform-scan.lock").then(() => true, () => false)).toBe(false);
+  expect(
+    await access(".waveform-scan.lock").then(
+      () => true,
+      () => false,
+    ),
+  ).toBe(false);
 });
 
 test("cancellation kills active workers, removes partial files and releases the cross-process lock", async () => {
@@ -201,15 +250,27 @@ test("cancellation kills active workers, removes partial files and releases the 
     }
     expect(started).toHaveLength(1);
     expect(await readFile(started[0].output, "utf8")).toBe("partial");
-    expect(await access("Waveform/first.png").then(() => true, () => false)).toBe(false);
+    expect(
+      await access("Waveform/first.png").then(
+        () => true,
+        () => false,
+      ),
+    ).toBe(false);
 
-    const { stdout } = await runFile(process.execPath, ["-e", `
+    const { stdout } = await runFile(
+      process.execPath,
+      [
+        "-e",
+        `
       import { mock } from "bun:test";
       mock.module(${JSON.stringify(join(originalDirectory, "index.ts"))}, () => ({ DB: {} }));
       const { default: scan } = await import(${JSON.stringify(join(originalDirectory, "routes/scan-waveforms.ts"))});
       const context = { set: { headers: {} } };
       for await (const message of scan(context)) console.log(JSON.stringify({status: context.set.status, message}));
-    `], { encoding: "utf8", timeout: 5000, killSignal: "SIGKILL" });
+    `,
+      ],
+      { encoding: "utf8", timeout: 5000, killSignal: "SIGKILL" },
+    );
     expect(JSON.parse(stdout).status).toBe(409);
   } finally {
     await iterator.return();
@@ -217,7 +278,12 @@ test("cancellation kills active workers, removes partial files and releases the 
   const [entry] = await events();
   expect(() => process.kill(entry.pid, 0)).toThrow();
   expect(await readdir("Waveform")).toEqual([]);
-  expect(await access(".waveform-scan.lock").then(() => true, () => false)).toBe(false);
+  expect(
+    await access(".waveform-scan.lock").then(
+      () => true,
+      () => false,
+    ),
+  ).toBe(false);
 });
 
 test("handles shared outputs once and reports missing waveform names", async () => {
@@ -226,37 +292,66 @@ test("handles shared outputs once and reports missing waveform names", async () 
   await addTrack("unnamed.mp3", null);
   const messages = await collect();
   expect(messages.filter((message) => /^\d+\./.test(message))).toHaveLength(1);
-  expect(messages.filter((message) => message.startsWith("Error."))).toHaveLength(1);
-  expect((await events()).filter((entry) => entry.kind === "start")).toHaveLength(1);
+  expect(
+    messages.filter((message) => message.startsWith("Error.")),
+  ).toHaveLength(1);
+  expect(
+    (await events()).filter((entry) => entry.kind === "start"),
+  ).toHaveLength(1);
 });
 
 test("HTTP requests stream pending files and return 409 while the lock is held", async () => {
   await addTrack("http.mp3", "http.png");
   const app = new Elysia().get("/scan-waveforms", scan);
-  const response = await app.handle(new Request("http://localhost/scan-waveforms"));
+  const response = await app.handle(
+    new Request("http://localhost/scan-waveforms"),
+  );
   expect(response.status).toBe(200);
   expect(await response.text()).toContain("http.mp3");
   expect(await readFile("Waveform/http.png", "utf8")).toBe("complete");
   await mkdir(".waveform-scan.lock");
-  const conflict = await app.handle(new Request("http://localhost/scan-waveforms"));
+  const conflict = await app.handle(
+    new Request("http://localhost/scan-waveforms"),
+  );
   expect(conflict.status).toBe(409);
   expect(await conflict.text()).toContain("already running");
 });
 
-test.skipIf(!realFfmpeg)("generates complete 600x240 PNG and JPEG files using real FFmpeg", async () => {
-  if (!realFfmpeg) throw new Error("FFmpeg is required");
-  await runFile(realFfmpeg, [
-    "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.1",
-    "Music/real.wav",
-  ]);
-  DB.query("INSERT INTO tracks (path, waveform) VALUES (?, ?)").run("real.wav", "real.png");
-  DB.query("INSERT INTO tracks (path, waveform) VALUES (?, ?)").run("real.wav", "legacy.jpg");
-  useRealFfmpeg = true;
-  expect((await collect()).filter((message) => message.startsWith("Error."))).toEqual([]);
-  const png = await readFile("Waveform/real.png");
-  expect(png.subarray(1, 4).toString()).toBe("PNG");
-  expect(png.readUInt32BE(16)).toBe(600);
-  expect(png.readUInt32BE(20)).toBe(240);
-  expect((await readFile("Waveform/legacy.jpg")).subarray(0, 2).toString("hex")).toBe("ffd8");
-  expect((await readdir("Waveform")).sort()).toEqual(["legacy.jpg", "real.png"]);
-});
+test.skipIf(!realFfmpeg)(
+  "generates complete 600x240 PNG and JPEG files using real FFmpeg",
+  async () => {
+    if (!realFfmpeg) throw new Error("FFmpeg is required");
+    await runFile(realFfmpeg, [
+      "-v",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=0.1",
+      "Music/real.wav",
+    ]);
+    DB.query("INSERT INTO tracks (path, waveform) VALUES (?, ?)").run(
+      "real.wav",
+      "real.png",
+    );
+    DB.query("INSERT INTO tracks (path, waveform) VALUES (?, ?)").run(
+      "real.wav",
+      "legacy.jpg",
+    );
+    useRealFfmpeg = true;
+    expect(
+      (await collect()).filter((message) => message.startsWith("Error.")),
+    ).toEqual([]);
+    const png = await readFile("Waveform/real.png");
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect(png.readUInt32BE(16)).toBe(600);
+    expect(png.readUInt32BE(20)).toBe(240);
+    expect(
+      (await readFile("Waveform/legacy.jpg")).subarray(0, 2).toString("hex"),
+    ).toBe("ffd8");
+    expect((await readdir("Waveform")).sort()).toEqual([
+      "legacy.jpg",
+      "real.png",
+    ]);
+  },
+);
