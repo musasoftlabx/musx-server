@@ -98,10 +98,12 @@ const app = new Elysia()
   })
   // WebSocket endpoint for scanning
   .ws("/scan", {
-    //open:(ws,message) =>{
-    message: (ws, message) => {
-      console.log("Hey Muusa:");
-      ws.send(message);
+    // message: (ws, message) => {
+    //   console.log("Hey Muusa:");
+    //   ws.send(message);
+    // },
+    open(ws) {
+      console.log("Client connected");
     },
   })
   .get("/html", () => scanner())
