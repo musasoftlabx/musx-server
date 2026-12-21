@@ -132,28 +132,28 @@ export default async function* ({ set }: Pick<Context, "set">) {
         yield `Finished scanning. Cleaning up missing files...\n`;
 
         // ? Delete from DB if file not found
-        // for await (const {
-        //   id,
-        //   path,
-        //   artwork,
-        //   waveform,
-        //   title,
-        //   artists,
-        // } of paths) {
-        //   if (!existsSync(`${musicDirectory}/${path}`)) {
-        //     yield `[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`;
+        for await (const {
+          id,
+          path,
+          artwork,
+          waveform,
+          title,
+          artists,
+        } of paths) {
+          if (!existsSync(`${musicDirectory}/${path}`)) {
+            yield `[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`;
 
-        //     DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-        //     DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-        //       path,
-        //       title,
-        //       artists,
-        //       dateTime,
-        //     ]);
-        //     await unlink(`./Artwork/${artwork}`);
-        //     await unlink(`./Waveform/${waveform}`);
-        //   }
-        // }
+            // DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+            // DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+            //   path,
+            //   title,
+            //   artists,
+            //   dateTime,
+            // ]);
+            // await unlink(`./Artwork/${artwork}`);
+            // await unlink(`./Waveform/${waveform}`);
+          }
+        }
 
         yield `Cleanup complete!\n`;
 
