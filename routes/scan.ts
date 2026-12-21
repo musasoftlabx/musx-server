@@ -54,8 +54,8 @@ export default async function* ({ set }: Pick<Context, "set">) {
 
       // ? If file has been scanned previously, ignore. Else, probe it
       if (!pathTracks.includes(path)) {
-        count++;
-        yield `[${dayjs().format("HH:mm:ss")}] ${count}/${pathTracks.length}.${path}\n`;
+        index++;
+        yield `[${dayjs().format("HH:mm:ss")}] ${index}/${pathTracks.length}.${path}\n`;
         // try {
         //   count++;
         //   yield `[${dayjs().format("HH:mm:ss")}] ${count}/${pathTracks.length}.${path}\n`; // ? Send an output to client to show file being probed.
@@ -131,7 +131,7 @@ export default async function* ({ set }: Pick<Context, "set">) {
       }
 
       if (index === scannedPaths.length - 1) {
-        yield `Finished scanning. Cleaning up missing files...`;
+        yield `Finished scanning. Cleaning up missing files...\n`;
 
         // ? Delete from DB if file not found
         // for await (const {
@@ -157,9 +157,9 @@ export default async function* ({ set }: Pick<Context, "set">) {
         //   }
         // }
 
-        yield `Cleanup complete!`;
+        yield `Cleanup complete!\n`;
 
-        yield `Processing artwork...`;
+        yield `Processing artwork...\n`;
       }
     }
   } catch (error) {
