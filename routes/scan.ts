@@ -128,6 +128,8 @@ export default async function* ({ set }: Pick<Context, "set">) {
         }
       }
 
+      console.log(index, scannedPaths.length - 1);
+
       if (index === scannedPaths.length - 1) {
         yield `Finished scanning. Cleaning up missing files...\n`;
 
