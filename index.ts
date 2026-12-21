@@ -100,7 +100,7 @@ const app = new Elysia()
   .ws("/scan", {
     message: (ws, message) => {
       console.log("Hey Muusa:", message);
-      ws.send("message");
+      ws.send(message);
     },
   })
   .get("/html", () => scanner())
