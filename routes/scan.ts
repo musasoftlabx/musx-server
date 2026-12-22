@@ -12,6 +12,16 @@ export default async function scan(ws: { send(message: string): unknown }) {
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
 
+  if (
+    !existsSync("./Artwork/South_Africa_Various_Artists__Amapiano__Zep.jpg")
+  ) {
+    ws.send("Artwork does not exist.\n");
+  } else {
+    ws.send("Artwork already exists.\n");
+  }
+
+  return false;
+
   // ? Notify the client that the process of retrieving existing tracks is starting
   ws.send(`[${dayjs().format("HH:mm:ss")}] Retrieving existing tracks...\n`);
 
@@ -163,7 +173,7 @@ export default async function scan(ws: { send(message: string): unknown }) {
         if (!existsSync(artworkPath)) {
           // ? Notify client about the artwork being processed
           ws.send(
-            `[${dayjs().format("HH:mm:ss")}] ${artworkCount}. ${artworkPath}\n`,
+            `[${dayjs().format("HH:mm:ss")}] ${artworkCount}: ${artworkPath}\n`,
           );
 
           try {
