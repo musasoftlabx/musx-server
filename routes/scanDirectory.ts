@@ -2,17 +2,6 @@ import { DB } from "..";
 import { Glob } from "bun";
 import { SQLQueryBindings } from "bun:sqlite";
 import { execSync } from "child_process";
-import rgbHex from "rgb-hex";
-
-const ColorThief = require("colorthief");
-const colorsFromImage = async (path: string) => {
-  const rgbArray = await ColorThief.getColor(path);
-  const rgbPalette = await ColorThief.getPalette(path);
-  return JSON.stringify([
-    `#${rgbHex(rgbArray.join())}`,
-    ...rgbPalette.map((rgbArray: []) => `#${rgbHex(rgbArray.join())}`),
-  ]);
-};
 
 export default async function scanDirectory({
   body,
@@ -35,10 +24,7 @@ export default async function scanDirectory({
     cwd: `${musicDirectory}/${body.path}`,
   })) {
     // ? Remove special characters from filename
-    const file = path
-      .replaceAll("$", "\\$")
-      .replaceAll("`", "\\`")
-      .replaceAll("#", "\\#");
+    const file = path;
 
     const filePath = `${musicDirectory}/${body.path}${file}`;
 
@@ -145,9 +131,6 @@ export default async function scanDirectory({
         execSync(
           `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
         );
-        DB.query<SQLQueryBindings, {}>(
-          `UPDATE tracks SET palette = ? WHERE path = ?`,
-        ).run([await colorsFromImage(artworkPath), `${body.path}${file}`]);
 
         // ? Generate waveform image for the track using ffmpeg.
         execSync(
