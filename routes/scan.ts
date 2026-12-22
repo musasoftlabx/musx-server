@@ -8,6 +8,7 @@ import dayjs from "dayjs";
 import { SQLQueryBindings } from "bun:sqlite";
 
 import missingArtworks from "../temp/missing-artworks.json";
+import missingWaveforms from "../temp/missing-waveforms.json";
 
 export default async function scan(ws: { send(message: string): unknown }) {
   const newTracks: string[] = [];
