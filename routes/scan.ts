@@ -12,22 +12,16 @@ export default async function scan(ws: { send(message: string): unknown }) {
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
 
-  if (
-    !existsSync("./Artwork/South_Africa_Various_Artists__Amapiano__Zep.jpg")
-  ) {
+  if (!existsSync("./Artwork/South_Africa_Various_Artists__Amapiano__Zep.jpg"))
     ws.send("Artwork does not exist.\n");
-  } else {
-    ws.send("Artwork already exists.\n");
-  }
+  else ws.send("Artwork already exists.\n");
 
   let artworkCount = 0;
   for await (const { artwork } of paths) {
     const artworkPath = `./Artwork/${artwork}`;
     artworkCount++;
-    if (!existsSync(artworkPath))
-      ws.send(
-        `[${dayjs().format("HH:mm:ss")}] ${artworkCount}: ${artworkPath}\n`,
-      );
+    if (!existsSync(artworkPath)) ws.send("Artwork does not exist.\n");
+    else ws.send("Artwork already exists.\n");
   }
 
   return false;
