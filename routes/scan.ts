@@ -42,11 +42,11 @@ export default async function scan(ws: { send(message: string): unknown }) {
   for (let index = 1; index < scannedPaths.length; index++) {
     const path = scannedPaths[index];
 
-    // ? Notify the client about the current probing progress
-    ws.send(`[${dayjs().format("HH:mm:ss")}] Probing ${index}: ${path}\n`);
-
     // ? Check if the current path is already in the database, if not, process it as a new track
     if (!pathTracks.includes(path)) {
+      // ? Notify the client about the current probing progress
+      ws.send(`[${dayjs().format("HH:mm:ss")}] Probing ${index}: ${path}\n`);
+
       newTracks.push(path);
 
       try {
