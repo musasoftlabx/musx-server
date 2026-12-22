@@ -221,6 +221,8 @@ export default async function scan(ws: { send(message: string): unknown }) {
           }
         }
       }
+
+      ws.send("Finished processing waveforms!");
     }
   }
 }
