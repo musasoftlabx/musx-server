@@ -7,26 +7,12 @@ import { paths } from "../utils/getStoredPaths";
 import dayjs from "dayjs";
 import { SQLQueryBindings } from "bun:sqlite";
 
+import missingArtworks from "../temp/missing-artworks.json";
+
 export default async function scan(ws: { send(message: string): unknown }) {
   const newTracks: string[] = [];
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
-
-  if (!existsSync("./Artwork/South_Africa_Various_Artists__Amapiano__Zep.jpg"))
-    ws.send("Artwork does not exist.\n");
-  else ws.send("Artwork already exists.\n");
-
-  let artworkCount = 0;
-  for await (const { artwork } of paths) {
-    const artworkPath = `./Artwork/${artwork}`;
-    artworkCount++;
-    if (!existsSync(artworkPath))
-      ws.send(
-        `[${dayjs().format("HH:mm:ss")}] ${artworkCount}: ${artworkPath}\n`,
-      );
-  }
-
-  return false;
 
   // ? Notify the client that the process of retrieving existing tracks is starting
   ws.send(`[${dayjs().format("HH:mm:ss")}] Retrieving existing tracks...\n`);
@@ -162,16 +148,20 @@ export default async function scan(ws: { send(message: string): unknown }) {
         }
       }
 
-      ws.send(`Cleanup complete!\n`);
+      ws.send(`Cleanup complete!`);
 
-      ws.send(`Processing artwork...\n`);
+      ws.send(`Processing artworks...`);
 
       let artworkCount = 0;
+      let waveformCount = 0;
 
       // ? Loop through library to extract or update artworks
       for await (const { path, artwork } of paths) {
         const trackPath = `${musicDirectory}/${path}`;
         const artworkPath = `./Artwork/${artwork}`;
+
+        // ? Skip processing if artwork is marked as missing
+        if (missingArtworks.includes(artworkPath)) continue;
 
         artworkCount++; // ? Increment artwork count for display purposes
 
@@ -191,6 +181,41 @@ export default async function scan(ws: { send(message: string): unknown }) {
               DB.run(
                 `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
                 [path, "ARTWORK_EXTRACTION", err.message],
+              );
+          }
+        }
+      }
+
+      ws.send("Finished processing artworks!");
+
+      ws.send("Processing waveforms...");
+
+      // ? Loop through library to extract or update artworks
+      for await (const { path, waveform } of paths) {
+        const trackPath = `${musicDirectory}/${path}`;
+        const waveformPath = `./Waveform/${waveform}`;
+
+        // ? Skip processing if waveform is marked as missing
+        if (missingWaveforms.includes(waveformPath)) continue;
+
+        waveformCount++; // ? Increment waveform count for display purposes
+
+        // ? Check if waveform already exists before attempting extraction
+        if (!existsSync(waveformPath)) {
+          // ? Notify client about the waveform being processed
+          ws.send(
+            `[${dayjs().format("HH:mm:ss")}] ${waveformCount}: ${waveformPath}\n`,
+          );
+
+          try {
+            execSync(
+              `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -filter_complex showwavespic -frames:v 1 "${waveformPath}"`,
+            );
+          } catch (err) {
+            if (err instanceof Error)
+              DB.run(
+                `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+                [path, "WAVEFORM_EXTRACTION", err.message],
               );
           }
         }
