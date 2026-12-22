@@ -20,6 +20,18 @@ export default async function scan(ws: { send(message: string): unknown }) {
     ws.send("Artwork already exists.\n");
   }
 
+  let artworkCount = 0; // ? Initialize artwork count for display purposes
+
+  for await (const { artwork } of paths) {
+    const artworkPath = `./Artwork/${artwork}`;
+
+    artworkCount++;
+    if (!existsSync(artworkPath))
+      ws.send(
+        `[${dayjs().format("HH:mm:ss")}] ${artworkCount}: ${artworkPath}\n`,
+      );
+  }
+
   return false;
 
   // ? Notify the client that the process of retrieving existing tracks is starting
