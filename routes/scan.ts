@@ -20,11 +20,9 @@ export default async function scan(ws: { send(message: string): unknown }) {
     ws.send("Artwork already exists.\n");
   }
 
-  let artworkCount = 0; // ? Initialize artwork count for display purposes
-
+  let artworkCount = 0;
   for await (const { artwork } of paths) {
     const artworkPath = `./Artwork/${artwork}`;
-
     artworkCount++;
     if (!existsSync(artworkPath))
       ws.send(
