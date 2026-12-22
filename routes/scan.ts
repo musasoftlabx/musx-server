@@ -21,7 +21,9 @@ export default async function scan(ws: { send(message: string): unknown }) {
     .map(([path]) => path);
 
   // ? Notify the client that the scanning process is starting and count the scanned paths
-  ws.send(`[${dayjs().format("HH:mm:ss")}] Retrieved! Counting paths...\n`);
+  ws.send(
+    `[${dayjs().format("HH:mm:ss")}] Tracks retrieved! Scanning audio files...\n`,
+  );
 
   // ? Scan the music directory for all supported audio files
   const scannedPaths = await Array.fromAsync(
@@ -30,16 +32,16 @@ export default async function scan(ws: { send(message: string): unknown }) {
 
   // ? Notify the client that the scanning process has completed and display the total number of scanned paths
   ws.send(
-    `[${dayjs().format("HH:mm:ss")}] Counting paths completed: ${scannedPaths.length}\n`,
+    `[${dayjs().format("HH:mm:ss")}] File scan completed! Found ${scannedPaths.length} files.\n`,
   );
 
   // ? Iterate through each scanned path and process new tracks
   for (let index = 1; index < scannedPaths.length; index++) {
     const path = scannedPaths[index];
 
-    // ? Notify the client about the current scanning progress
+    // ? Notify the client about the current probing progress
     ws.send(
-      `[${dayjs().format("HH:mm:ss")}] ${index}/${scannedPaths.length}.${path}\n`,
+      `[${dayjs().format("HH:mm:ss")}] Probing ${index}/${scannedPaths.length}: ${path}\n`,
     );
 
     // ? Check if the current path is already in the database, if not, process it as a new track
@@ -117,10 +119,10 @@ export default async function scan(ws: { send(message: string): unknown }) {
       }
     }
 
-    // ? If this is the last scanned path, finalize the scanning process
+    // ? If this is the last probed file, finalize the probing process
     if (index === scannedPaths.length - 1) {
       ws.send(
-        `Finished scanning. ${newTracks.length} new tracks found!\n${newTracks.join("\n")}`,
+        `Finished probing. ${newTracks.length} new tracks found!\n${newTracks.join("\n")}`,
       );
       ws.send(`Cleaning up missing files...\n`);
 
