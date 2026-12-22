@@ -20,8 +20,10 @@ export default async function scan(ws: { send(message: string): unknown }) {
   for await (const { artwork } of paths) {
     const artworkPath = `./Artwork/${artwork}`;
     artworkCount++;
-    if (!existsSync(artworkPath)) ws.send("Artwork does not exist.\n");
-    else ws.send("Artwork already exists.\n");
+    if (!existsSync(artworkPath))
+      ws.send(
+        `[${dayjs().format("HH:mm:ss")}] ${artworkCount}: ${artworkPath}\n`,
+      );
   }
 
   return false;
