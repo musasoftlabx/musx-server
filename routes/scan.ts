@@ -40,9 +40,7 @@ export default async function scan(ws: { send(message: string): unknown }) {
     const path = scannedPaths[index];
 
     // ? Notify the client about the current probing progress
-    ws.send(
-      `[${dayjs().format("HH:mm:ss")}] Probing ${index}/${scannedPaths.length}: ${path}\n`,
-    );
+    ws.send(`[${dayjs().format("HH:mm:ss")}] Probing ${index}: ${path}\n`);
 
     // ? Check if the current path is already in the database, if not, process it as a new track
     if (!pathTracks.includes(path)) {
@@ -122,7 +120,7 @@ export default async function scan(ws: { send(message: string): unknown }) {
     // ? If this is the last probed file, finalize the probing process
     if (index === scannedPaths.length - 1) {
       ws.send(
-        `Finished probing. ${newTracks.length} new tracks found!\n${newTracks.join("\n")}`,
+        `Finished probing. ${newTracks.length} new tracks found!\n${newTracks.slice(0, 20).join("\n")}`,
       );
       ws.send(`Cleaning up missing files...\n`);
 
@@ -149,7 +147,38 @@ export default async function scan(ws: { send(message: string): unknown }) {
       }
 
       ws.send(`Cleanup complete!\n`);
+
       ws.send(`Processing artwork...\n`);
+
+      let artworkCount = 0;
+
+      // ? Loop through library to extract or update artworks
+      for await (const { path, artwork } of paths) {
+        const trackPath = `${musicDirectory}/${path}`;
+        const artworkPath = `./Artwork/${artwork}`;
+
+        artworkCount++; // ? Increment artwork count for display purposes
+
+        // ? Check if artwork already exists before attempting extraction
+        if (!existsSync(artworkPath)) {
+          // ? Notify client about the artwork being processed
+          ws.send(
+            `[${dayjs().format("HH:mm:ss")}] ${artworkCount}. ${artworkPath}\n`,
+          );
+
+          try {
+            execSync(
+              `ffmpeg -v error -hide_banner -nostdin -y -i "${trackPath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
+            );
+          } catch (err) {
+            if (err instanceof Error)
+              DB.run(
+                `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+                [path, "ARTWORK_EXTRACTION", err.message],
+              );
+          }
+        }
+      }
     }
   }
 }
