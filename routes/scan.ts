@@ -1,168 +1,153 @@
 import { dateTime, DB } from "..";
-import { Context } from "elysia";
 import { Glob } from "bun";
-import { SQLQueryBindings } from "bun:sqlite";
 import { execSync } from "child_process";
 import { existsSync } from "fs";
 import { unlink } from "node:fs/promises";
 import { paths } from "../utils/getStoredPaths";
 import dayjs from "dayjs";
+import { SQLQueryBindings } from "bun:sqlite";
 
-export default async function* ({ set }: Pick<Context, "set">) {
-  set.headers["Content-Type"] = "text/event-stream; charset=utf-8";
-  set.headers["Cache-Control"] = "no-cache, no-transform";
-  set.headers["X-Accel-Buffering"] = "no";
-  set.headers["X-Content-Type-Options"] = "nosniff";
-
-  let count = 0;
+export default async function scan(ws: { send(message: string): unknown }) {
+  const newTracks: string[] = [];
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
 
-  // ? Get all paths
+  // ? Notify the client that the process of retrieving existing tracks is starting
+  ws.send(`[${dayjs().format("HH:mm:ss")}] Retrieving existing tracks...\n`);
+
+  // ? Get all existing track paths from the database to avoid reprocessing them
   const pathTracks = DB.query(`SELECT path FROM tracks`)
     .values()
     .map(([path]) => path);
 
-  try {
-    // ? Scan files from glob output
-    const scannedPaths = await Array.fromAsync(
-      glob.scan({ cwd: musicDirectory }),
+  // ? Notify the client that the scanning process is starting and count the scanned paths
+  ws.send(`[${dayjs().format("HH:mm:ss")}] Retrieved! Counting paths...\n`);
+
+  // ? Scan the music directory for all supported audio files
+  const scannedPaths = await Array.fromAsync(
+    glob.scan({ cwd: musicDirectory }),
+  );
+
+  // ? Notify the client that the scanning process has completed and display the total number of scanned paths
+  ws.send(
+    `[${dayjs().format("HH:mm:ss")}] Counting paths completed: ${scannedPaths.length}\n`,
+  );
+
+  // ? Iterate through each scanned path and process new tracks
+  for (let index = 1; index < scannedPaths.length; index++) {
+    const path = scannedPaths[index];
+
+    // ? Notify the client about the current scanning progress
+    ws.send(
+      `[${dayjs().format("HH:mm:ss")}] ${index}/${scannedPaths.length}.${path}\n`,
     );
 
-    for (let index = 0; index < scannedPaths.length; index++) {
-      const path = scannedPaths[index];
-      // // ? Replace '#' with '' in filenames within the music directory
-      // if (path.includes("#"))
-      //   execSync(
-      //     `for f in *\\#*; do [ -e "$f" ] || continue; mv -n -- "$f" "$(printf '%s' "$f" | sed 's/#//g')"; done;`,
-      //     { cwd: musicDirectory },
-      //   );
+    // ? Check if the current path is already in the database, if not, process it as a new track
+    if (!pathTracks.includes(path)) {
+      newTracks.push(path);
 
-      // try {
-      //   execSync(
-      //     //`ffprobe -v error -hide_banner "${musicDirectory}/${file}"`,
-      //     `ffmpeg -xerror -hide_banner -i "${musicDirectory}/${file}" -f null -`,
-      //   );
-      //   //yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
-      //   yield `\n`;
-      // } catch (err) {
-      //   if (err instanceof Error) {
-      //     yield `[${dayjs().format("HH:mm:ss")}] ${count}.${file}\n`;
-      //     //yield `Error. ${path}: ${err.message}`;
-      //   }
-      // }
+      try {
+        const stdout: any = execSync(
+          `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${path}"`,
+        );
+        const buffer: Buffer = Buffer.from(stdout);
+        const base64Data = buffer.toString("base64");
+        const jsonString = atob(base64Data);
+        const metadata = JSON.parse(jsonString);
 
-      // ? If file has been scanned previously, ignore. Else, probe it
-      if (!pathTracks.includes(path)) {
+        // ? Destructure format from metadata
+        const {
+          tags,
+          bit_rate: bitrate,
+          size,
+          duration,
+          format_name,
+        } = metadata.format;
+
+        // ? Create artwork filename from path
+        const artwork = `${path
+          .replace(`.${format_name}`, "")
+          .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`;
+
+        // ? Create waveform filename from path
+        const waveform = `${path
+          .replace(`.${format_name}`, "")
+          .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
+
+        // ? Insert the new track record into the database
         try {
-          index++;
-          yield `[${dayjs().format("HH:mm:ss")}] ${index}/${pathTracks.length}.${path}\n`; // ? Send an output to client to show file being probed.
-
-          const stdout: any = execSync(
-            `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${path}"`,
-          );
-          const buffer: Buffer = Buffer.from(stdout);
-          const base64Data = buffer.toString("base64");
-          const jsonString = atob(base64Data);
-          const metadata = JSON.parse(jsonString);
-
-          // ? Destructure format from metadata
-          const {
-            tags,
-            bit_rate: bitrate,
+          DB.query<SQLQueryBindings, {}>(
+            `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
+          ).run([
+            path,
+            tags?.title,
+            tags?.album,
+            tags?.album_artist,
+            tags?.artist,
+            tags?.genre,
+            tags?.date,
+            tags?.track,
+            bitrate,
             size,
             duration,
             format_name,
-          } = metadata.format;
-
-          // ? Create artwork filename from path
-          const artwork = `${path
-            .replace(`.${format_name}`, "")
-            .replace(/[^a-zA-Z0-9]/g, "_")}.jpg`; //\W+
-
-          // ? Create waveform filename from path
-          const waveform = `${path
-            .replace(`.${format_name}`, "")
-            .replace(/[^a-zA-Z0-9]/g, "_")}.png`;
-
-          // ? Insert record to DB
-          // try {
-          //   DB.query<SQLQueryBindings, {}>(
-          //     `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
-          //   ).run([
-          //     path,
-          //     tags?.title,
-          //     tags?.album,
-          //     tags?.album_artist,
-          //     tags?.artist,
-          //     tags?.genre,
-          //     tags?.date,
-          //     tags?.track,
-          //     bitrate,
-          //     size,
-          //     duration,
-          //     format_name,
-          //     metadata?.streams[0].channels ?? null,
-          //     metadata?.streams[0].channel_layout ?? null,
-          //     metadata?.streams[0].sample_rate ?? null,
-          //     metadata?.streams[0]?.tags?.encoder ?? null,
-          //     artwork,
-          //     waveform,
-          //     null,
-          //   ]);
-          // } catch (err) {
-          //   if (err instanceof Error)
-          //     DB.query<SQLQueryBindings, {}>(
-          //       `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
-          //     ).run([path, "DB_INSERTION", err.message]);
-          // }
+            metadata?.streams[0].channels ?? null,
+            metadata?.streams[0].channel_layout ?? null,
+            metadata?.streams[0].sample_rate ?? null,
+            metadata?.streams[0]?.tags?.encoder ?? null,
+            artwork,
+            waveform,
+            null,
+          ]);
         } catch (err) {
-          if (err instanceof Error) {
-            yield `Error. ${path}: ${err.message}`;
-
-            DB.run(
-              `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
-              [path, "METADATA_EXTRACTION", err.message],
-            );
-          }
+          if (err instanceof Error)
+            DB.query<SQLQueryBindings, {}>(
+              `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+            ).run([path, "DB_INSERTION", err.message]);
         }
-      }
+      } catch (error) {
+        if (error instanceof Error) {
+          ws.send(`Error. ${path}: ${error.message}`);
 
-      //console.log(index, scannedPaths.length - 1);
-
-      if (index === scannedPaths.length - 1) {
-        yield `Finished scanning. Cleaning up missing files...\n`;
-
-        // ? Delete from DB if file not found
-        for await (const {
-          id,
-          path,
-          artwork,
-          waveform,
-          title,
-          artists,
-        } of paths) {
-          if (!existsSync(`${musicDirectory}/${path}`)) {
-            yield `[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`;
-
-            // DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-            // DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-            //   path,
-            //   title,
-            //   artists,
-            //   dateTime,
-            // ]);
-            // await unlink(`./Artwork/${artwork}`);
-            // await unlink(`./Waveform/${waveform}`);
-          }
+          DB.run(
+            `INSERT INTO scanErrors (track, operation, error, scannedOn) VALUES (?,?,?,DateTime('now'))`,
+            [path, "METADATA_EXTRACTION", error.message],
+          );
         }
-
-        yield `Cleanup complete!\n`;
-
-        yield `Processing artwork...\n`;
       }
     }
-  } catch (error) {
-    yield `Error. ${musicDirectory}: ${error instanceof Error ? error.message : String(error)}`;
+
+    // ? If this is the last scanned path, finalize the scanning process
+    if (index === scannedPaths.length - 1) {
+      ws.send(
+        `Finished scanning. ${newTracks.length} new tracks found!\n${newTracks.join("\n")}`,
+      );
+      ws.send(`Cleaning up missing files...\n`);
+
+      for await (const {
+        id,
+        path,
+        artwork,
+        waveform,
+        title,
+        artists,
+      } of paths) {
+        if (!existsSync(`${musicDirectory}/${path}`)) {
+          DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+          DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+            path,
+            title,
+            artists,
+            dateTime,
+          ]);
+          await unlink(`./Artwork/${artwork}`);
+          await unlink(`./Waveform/${waveform}`);
+          ws.send(`[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`);
+        }
+      }
+
+      ws.send(`Cleanup complete!\n`);
+      ws.send(`Processing artwork...\n`);
+    }
   }
 }

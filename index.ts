@@ -16,7 +16,6 @@ import playlists from "./routes/playlists";
 import createPlaylistWithTrack from "./routes/createPlaylistWithTrack";
 import createPlaylist, { CreatePlaylist } from "./routes/createPlaylist";
 import scan from "./routes/scan";
-import { runScan } from "./routes/scan-ws";
 import scanWaveforms from "./routes/scan-waveforms";
 import scanArtworks from "./routes/scan-artworks";
 import rescan from "./routes/rescan";
@@ -53,6 +52,7 @@ import dayjs from "dayjs";
 import editPlaylist, { PlaylistProps } from "./routes/editPlaylist";
 import deletePlaylist, { DeletePlaylist } from "./routes/deletePlaylist";
 import scanDirectory from "./routes/scanDirectory";
+import scanStream from "./routes/scan-stream";
 
 init();
 
@@ -75,36 +75,15 @@ const scanner = () =>
     </body>
   </html>`;
 
-// const updatePalette = async () => {
-//   const palettes: any = DB.query(`SELECT palette FROM tracks`).run();
-//   for await (const palette of palettes) {
-//     const _palette = palette.map((color:string)=>({
-//       primary: color[5],
-//       secondary: color[1],
-//       tertiary: color[0],
-//       waveform: color[3],
-//       icons: color[0],
-//     }))
-
-//     ['Primary', 'Secondary', 'Tertiary', 'Waveform', 'Icons'];
-//   }
-// };
-
 const app = new Elysia()
   .use(html({ contentType: "text/html" }))
-  // The Cast receiver is served from a different origin (port 443) and fetches this API
   .onAfterHandle({ as: "global" }, ({ set }) => {
     set.headers["Access-Control-Allow-Origin"] = "*";
-  })
-  // WebSocket endpoint for scanning
-  .ws("/scan", {
-    open: (ws) => runScan(ws),
-  })
+  }) // ? The Cast receiver is served from a different origin (port 443) and fetches this API
+  .ws("/scan", { open: (ws) => scan(ws) })
   .get("/html", () => scanner())
   .get("/scanner", () => Bun.file("scanner.tsx"))
-  //.get("/scan", scan)
-  //.ws("/scan-ws", scanWebSocket)
-
+  .get("/scan-stream", scanStream)
   .get("/scan-artworks", scanArtworks)
   .get("/scan-waveforms", scanWaveforms)
   .post("/scanDirectory", scanDirectory)

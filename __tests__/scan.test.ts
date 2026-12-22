@@ -44,7 +44,7 @@ mock.module("node:child_process", () => ({
   execFile: fixtureExecFile,
 }));
 mock.module("../index", () => ({ DB }));
-const { default: scan } = await import("../routes/scan");
+const { default: scan } = await import("../routes/scan-stream");
 const { default: init } = await import("../routes/init");
 const originalDirectory = process.cwd();
 const realFfprobe = Bun.which("ffprobe");
