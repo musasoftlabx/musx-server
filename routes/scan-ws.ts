@@ -12,6 +12,7 @@ type ScanSocket = {
 
 export async function runScan(ws: ScanSocket) {
   let count = 0;
+  const newTracks: string[] = [];
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
 
@@ -24,16 +25,20 @@ export async function runScan(ws: ScanSocket) {
       glob.scan({ cwd: musicDirectory }),
     );
 
+    ws.send(
+      `[${dayjs().format("HH:mm:ss")}] Counting scanned paths completed: ${scannedPaths.length}\n`,
+    );
+
     for (let index = 0; index < scannedPaths.length; index++) {
       const path = scannedPaths[index];
 
+      ws.send(
+        `[${dayjs().format("HH:mm:ss")}] ${index}/${scannedPaths.length}.${path}\n`,
+      );
+
       if (!pathTracks.includes(path)) {
         try {
-          count++;
-          ws.send(
-            `[${dayjs().format("HH:mm:ss")}] ${count}/${scannedPaths.length}.${path}\n`,
-          );
-
+          newTracks.push(path);
           // const stdout = execSync(
           //   `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${musicDirectory}/${path}"`,
           // );
@@ -54,7 +59,9 @@ export async function runScan(ws: ScanSocket) {
       }
 
       if (index === scannedPaths.length - 1) {
-        ws.send(`Finished scanning. Cleaning up missing files...\n`);
+        ws.send(`Finished scanning. ${newTracks.length} new tracks found!\n\n`);
+        ws.send(`${newTracks.join("\n")}\n\n`);
+        ws.send(`Cleaning up missing files...\n`);
 
         for await (const {
           id,
