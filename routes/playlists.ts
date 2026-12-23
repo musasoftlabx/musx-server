@@ -19,13 +19,15 @@ const formatTime = (seconds: number) => {
   const totalSeconds = Math.floor(seconds);
   const minutes = Math.floor(totalSeconds / 60);
 
-  if (minutes < 60) return `${minutes} mins`;
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? "min" : "mins"}`;
 
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
   const remainingSeconds = totalSeconds % 60;
 
-  return `${hours}hr ${remainingMinutes}min ${remainingSeconds}sec`;
+  return `${hours}${hours === 1 ? "hr" : "hrs"} ${remainingMinutes}${
+    remainingMinutes === 1 ? "min" : "mins"
+  } ${remainingSeconds}${remainingSeconds === 1 ? "sec" : "secs"}`;
 };
 
 export default function playlists(limit: number) {
