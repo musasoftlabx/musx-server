@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, t } from "elysia";
 import { Database } from "bun:sqlite";
 import { html, Html } from "@elysiajs/html";
 export const DB = new Database("muzix.db", { create: true });
@@ -100,7 +100,9 @@ const app = new Elysia()
   .get("/plays", (params) => plays(params))
   .get("/libraryCount", libraryCount)
   .post("/castError", (params) => castError(params))
-  .post("/refreshMetadata", (params) => refreshMetadata(params))
+  .post("/refreshMetadata", (params) => refreshMetadata(params), {
+    body: t.Object({ path: t.String() }),
+  })
   .post("/generateImageAI", (params: Prompt) => generateImageAI(params))
   .post("/createPlaylistWithTrack", (params) => createPlaylistWithTrack(params))
   .post("/createPlaylist", (params: CreatePlaylist) => createPlaylist(params))
