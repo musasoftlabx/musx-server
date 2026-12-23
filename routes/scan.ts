@@ -3,10 +3,10 @@ import { Glob } from "bun";
 import { execSync } from "child_process";
 import { existsSync } from "fs";
 import { unlink } from "node:fs/promises";
-import { paths } from "../utils/getStoredPaths";
 import dayjs from "dayjs";
 import { SQLQueryBindings } from "bun:sqlite";
 
+import { paths } from "../utils/getStoredPaths";
 import missingArtworks from "../temp/missing-artworks.json";
 import missingWaveforms from "../temp/missing-waveforms.json";
 
@@ -16,6 +16,8 @@ type ScanSocket = {
 };
 
 export default async function scan(ws: ScanSocket) {
+  let artworkCount = 0;
+  let waveformCount = 0;
   const newTracks: string[] = [];
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
@@ -128,22 +130,22 @@ export default async function scan(ws: ScanSocket) {
     // ? If this is the last probed file, finalize the probing process
     if (index === scannedPaths.length - 1) {
       ws.send(
-        `Finished probing. ${newTracks.length} new tracks found!\n${newTracks.slice(0, 20).join("\n")}`,
+        `Finished probing. ${newTracks.length} new tracks found!\n\n${newTracks.slice(0, 20).join("\n")}`,
       );
 
       ws.send(`Processing artworks...`);
 
-      let artworkCount = 0;
-
       // ? Loop through library to extract or update artworks
       for await (const { path, artwork } of paths) {
+        artworkCount++; // ? Increment artwork count for display purposes
         const trackPath = `${musicDirectory}/${path}`;
         const artworkPath = `./Artwork/${artwork}`;
 
         // ? Skip processing if artwork is marked as missing
-        if (missingArtworks.includes(artworkPath)) continue;
-
-        artworkCount++; // ? Increment artwork count for display purposes
+        if (missingArtworks.includes(artworkPath)) {
+          ws.send(`[${dayjs().format("HH:mm:ss")}] Skipping ${artworkPath}`);
+          continue;
+        }
 
         // ? Check if artwork already exists before attempting extraction
         if (!existsSync(artworkPath)) {
@@ -170,17 +172,17 @@ export default async function scan(ws: ScanSocket) {
 
       ws.send("Processing waveforms...");
 
-      let waveformCount = 0;
-
       // ? Loop through library to extract or update artworks
       for await (const { path, waveform } of paths) {
+        waveformCount++; // ? Increment waveform count for display purposes
         const trackPath = `${musicDirectory}/${path}`;
         const waveformPath = `./Waveform/${waveform}`;
 
         // ? Skip processing if waveform is marked as missing
-        if (missingWaveforms.includes(waveformPath)) continue;
-
-        waveformCount++; // ? Increment waveform count for display purposes
+        if (missingWaveforms.includes(waveformPath)) {
+          ws.send(`[${dayjs().format("HH:mm:ss")}] Skipping ${waveformPath}`);
+          continue;
+        }
 
         // ? Check if waveform already exists before attempting extraction
         if (!existsSync(waveformPath)) {
@@ -205,7 +207,7 @@ export default async function scan(ws: ScanSocket) {
 
       ws.send("Finished processing waveforms!");
 
-      ws.send(`Cleaning up missing files...\n`);
+      ws.send(`Cleaning up missing files...`);
 
       for await (const {
         id,
