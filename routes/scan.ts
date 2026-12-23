@@ -218,6 +218,7 @@ export default async function scan(ws: ScanSocket) {
         artists,
       } of paths) {
         if (!existsSync(`${musicDirectory}/${path}`)) {
+          console.log(`[${dayjs().format("HH:mm:ss")}] ${id}: ${path}`);
           DB.run(`DELETE FROM tracks WHERE id = ${id}`);
           DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
             path,
