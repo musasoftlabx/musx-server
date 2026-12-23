@@ -133,6 +133,33 @@ export default async function scan(ws: ScanSocket) {
         `Finished probing. ${newTracks.length} new tracks found!\n\n${newTracks.slice(0, 20).join("\n")}`,
       );
 
+      ws.send(`Cleaning up missing files...`);
+
+      for await (const {
+        id,
+        path,
+        artwork,
+        waveform,
+        title,
+        artists,
+      } of paths) {
+        if (!existsSync(`${musicDirectory}/${path}`)) {
+          console.log(`[${dayjs().format("HH:mm:ss")}] ${id}: ${path}`);
+          DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+          DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+            path,
+            title,
+            artists,
+            dateTime,
+          ]);
+          await unlink(`./Artwork/${artwork}`);
+          await unlink(`./Waveform/${waveform}`);
+          ws.send(`[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`);
+        }
+      }
+
+      ws.send(`Cleanup complete!`);
+
       ws.send(`Processing artworks...`);
 
       // ? Loop through library to extract or update artworks
@@ -206,33 +233,6 @@ export default async function scan(ws: ScanSocket) {
       }
 
       ws.send("Finished processing waveforms!");
-
-      ws.send(`Cleaning up missing files...`);
-
-      for await (const {
-        id,
-        path,
-        artwork,
-        waveform,
-        title,
-        artists,
-      } of paths) {
-        if (!existsSync(`${musicDirectory}/${path}`)) {
-          console.log(`[${dayjs().format("HH:mm:ss")}] ${id}: ${path}`);
-          DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-          DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-            path,
-            title,
-            artists,
-            dateTime,
-          ]);
-          await unlink(`./Artwork/${artwork}`);
-          await unlink(`./Waveform/${waveform}`);
-          ws.send(`[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`);
-        }
-      }
-
-      ws.send(`Cleanup complete!`);
 
       ws.close();
     }
