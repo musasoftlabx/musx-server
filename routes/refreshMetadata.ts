@@ -8,134 +8,138 @@ export default async function refreshMetadata({
 }: {
   body: { path: string };
 }) {
-  const glob = new Glob(`**/${path}`);
+  const musicDirectory = "./Music";
+  const glob = new Glob(`**/${musicDirectory}/${path}`);
+
+  const scannedPath = await Array.fromAsync(glob.scan("."));
+
+  console.log(scannedPath);
 
   // ? Scan files from glob output
-  for await (const path of glob.scan(".")) {
-    console.log(path);
+  //for await (const path of glob.scan(".")) {
 
-    // try {
-    //   const stdout: any = execSync(
-    //     `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${filePath}"`,
-    //   );
-    //   const buffer: Buffer = Buffer.from(stdout);
-    //   const base64Data = buffer.toString("base64");
-    //   const jsonString = atob(base64Data);
-    //   const metadata = JSON.parse(jsonString);
+  // try {
+  //   const stdout: any = execSync(
+  //     `ffprobe -v error -hide_banner -show_format -show_streams -output_format json "${filePath}"`,
+  //   );
+  //   const buffer: Buffer = Buffer.from(stdout);
+  //   const base64Data = buffer.toString("base64");
+  //   const jsonString = atob(base64Data);
+  //   const metadata = JSON.parse(jsonString);
 
-    //   // ? Destructure format from metadata
-    //   const {
-    //     tags,
-    //     bit_rate: bitrate,
-    //     size,
-    //     duration,
-    //     format_name,
-    //   } = metadata.format;
+  //   // ? Destructure format from metadata
+  //   const {
+  //     tags,
+  //     bit_rate: bitrate,
+  //     size,
+  //     duration,
+  //     format_name,
+  //   } = metadata.format;
 
-    //   // ? Create artwork filename from path
-    //   const artwork =
-    //     `${path}${file}`
-    //       .replace(`.${format_name}`, "")
-    //       .replace(/[^a-zA-Z0-9]/g, "_") + ".jpg"; //\W+
+  //   // ? Create artwork filename from path
+  //   const artwork =
+  //     `${path}${file}`
+  //       .replace(`.${format_name}`, "")
+  //       .replace(/[^a-zA-Z0-9]/g, "_") + ".jpg"; //\W+
 
-    //   // ? Create waveform filename from path
-    //   const waveform =
-    //     `${path}${file}`
-    //       .replace(`.${format_name}`, "")
-    //       .replace(/[^a-zA-Z0-9]/g, "_") + ".png";
+  //   // ? Create waveform filename from path
+  //   const waveform =
+  //     `${path}${file}`
+  //       .replace(`.${format_name}`, "")
+  //       .replace(/[^a-zA-Z0-9]/g, "_") + ".png";
 
-    //   try {
-    //     if (pathTracks.includes(`${body.path}${file}`)) {
-    //       DB.query<SQLQueryBindings, {}>(
-    //         `UPDATE tracks SET
-    //             title=?,
-    //             album=?,
-    //             albumArtist=?,
-    //             artists=?,
-    //             genre=?,
-    //             year=?,
-    //             track=?,
-    //             bitrate=?,
-    //             size=?,
-    //             duration=?,
-    //             format=?,
-    //             channels=?,
-    //             channelLayout=?,
-    //             sampleRate=?,
-    //             encoder=?,
-    //             artwork=?,
-    //             waveform=?
-    //           WHERE path=?`,
-    //       ).run([
-    //         tags?.title,
-    //         tags?.album,
-    //         tags?.album_artist,
-    //         tags?.artist,
-    //         tags?.genre,
-    //         tags?.date,
-    //         tags?.track,
-    //         bitrate,
-    //         size,
-    //         duration,
-    //         format_name,
-    //         metadata?.streams[0].channels ?? null,
-    //         metadata?.streams[0].channel_layout ?? null,
-    //         metadata?.streams[0].sample_rate ?? null,
-    //         metadata?.streams[0]?.tags?.encoder ?? null,
-    //         artwork,
-    //         waveform,
-    //         `${body.path}${file}`,
-    //       ]);
-    //     } else {
-    //       DB.query<SQLQueryBindings, {}>(
-    //         `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
-    //       ).run([
-    //         `${body.path}${file}`,
-    //         tags?.title,
-    //         tags?.album,
-    //         tags?.album_artist,
-    //         tags?.artist,
-    //         tags?.genre,
-    //         tags?.date,
-    //         tags?.track,
-    //         bitrate,
-    //         size,
-    //         duration,
-    //         format_name,
-    //         metadata?.streams[0].channels ?? null,
-    //         metadata?.streams[0].channel_layout ?? null,
-    //         metadata?.streams[0].sample_rate ?? null,
-    //         metadata?.streams[0]?.tags?.encoder ?? null,
-    //         artwork,
-    //         waveform,
-    //         null,
-    //       ]);
-    //     }
+  //   try {
+  //     if (pathTracks.includes(`${body.path}${file}`)) {
+  //       DB.query<SQLQueryBindings, {}>(
+  //         `UPDATE tracks SET
+  //             title=?,
+  //             album=?,
+  //             albumArtist=?,
+  //             artists=?,
+  //             genre=?,
+  //             year=?,
+  //             track=?,
+  //             bitrate=?,
+  //             size=?,
+  //             duration=?,
+  //             format=?,
+  //             channels=?,
+  //             channelLayout=?,
+  //             sampleRate=?,
+  //             encoder=?,
+  //             artwork=?,
+  //             waveform=?
+  //           WHERE path=?`,
+  //       ).run([
+  //         tags?.title,
+  //         tags?.album,
+  //         tags?.album_artist,
+  //         tags?.artist,
+  //         tags?.genre,
+  //         tags?.date,
+  //         tags?.track,
+  //         bitrate,
+  //         size,
+  //         duration,
+  //         format_name,
+  //         metadata?.streams[0].channels ?? null,
+  //         metadata?.streams[0].channel_layout ?? null,
+  //         metadata?.streams[0].sample_rate ?? null,
+  //         metadata?.streams[0]?.tags?.encoder ?? null,
+  //         artwork,
+  //         waveform,
+  //         `${body.path}${file}`,
+  //       ]);
+  //     } else {
+  //       DB.query<SQLQueryBindings, {}>(
+  //         `INSERT INTO tracks VALUES (NULL,?,DateTime('now'),?,?,?,?,?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?,NULL)`,
+  //       ).run([
+  //         `${body.path}${file}`,
+  //         tags?.title,
+  //         tags?.album,
+  //         tags?.album_artist,
+  //         tags?.artist,
+  //         tags?.genre,
+  //         tags?.date,
+  //         tags?.track,
+  //         bitrate,
+  //         size,
+  //         duration,
+  //         format_name,
+  //         metadata?.streams[0].channels ?? null,
+  //         metadata?.streams[0].channel_layout ?? null,
+  //         metadata?.streams[0].sample_rate ?? null,
+  //         metadata?.streams[0]?.tags?.encoder ?? null,
+  //         artwork,
+  //         waveform,
+  //         null,
+  //       ]);
+  //     }
 
-    //     // ? Extract artwork from the track using ffmpeg and update the track's palette in the database.
-    //     const artworkPath = `./Artwork/${artwork}`;
-    //     execSync(
-    //       `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
-    //     );
+  //     // ? Extract artwork from the track using ffmpeg and update the track's palette in the database.
+  //     const artworkPath = `./Artwork/${artwork}`;
+  //     execSync(
+  //       `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -an -vcodec copy -map 0:v? "${artworkPath}"`,
+  //     );
 
-    //     // ? Generate waveform image for the track using ffmpeg.
-    //     execSync(
-    //       `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -filter_complex showwavespic -frames:v 1 "./Waveform/${waveform}"`,
-    //     );
-    //   } catch (err) {
-    //     if (err instanceof Error)
-    //       DB.query<SQLQueryBindings, {}>(
-    //         `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
-    //       ).run([file, "DB_INSERTION", err.message]);
-    //   }
-    // } catch (err) {
-    //   if (err instanceof Error) {
-    //     DB.query<SQLQueryBindings, {}>(
-    //       `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
-    //     ).run([file, "METADATA_EXTRACTION", err.message]);
-    //   }
-    // }
-  }
+  //     // ? Generate waveform image for the track using ffmpeg.
+  //     execSync(
+  //       `ffmpeg -v error -hide_banner -nostdin -y -i "${filePath}" -filter_complex showwavespic -frames:v 1 "./Waveform/${waveform}"`,
+  //     );
+  //   } catch (err) {
+  //     if (err instanceof Error)
+  //       DB.query<SQLQueryBindings, {}>(
+  //         `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+  //       ).run([file, "DB_INSERTION", err.message]);
+  //   }
+  // } catch (err) {
+  //   if (err instanceof Error) {
+  //     DB.query<SQLQueryBindings, {}>(
+  //       `INSERT INTO scanErrors VALUES (NULL,?,?,?,DateTime('now'))`,
+  //     ).run([file, "METADATA_EXTRACTION", err.message]);
+  //   }
+  // }
+  //}
 
   return "pathTracks";
 }
