@@ -1,6 +1,7 @@
 import { DB } from "..";
 import { SQLQueryBindings } from "bun:sqlite";
 import { execSync } from "child_process";
+import { error } from "elysia";
 
 export default async function refreshMetadata({
   body: { path },
@@ -113,6 +114,11 @@ export default async function refreshMetadata({
           err.message,
         ]);
     }
+
+    return {
+      subject: "Track Metadata Refreshed",
+      body: "Metadata for the track has been successfully refreshed.",
+    };
   } catch (error) {
     if (error instanceof Error) {
       DB.run(
