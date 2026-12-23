@@ -11,7 +11,7 @@ export default async function refreshMetadata({
   const musicDirectory = "./Music";
   const glob = new Glob(`**/${musicDirectory}/${path}`);
 
-  const scannedPath = await Array.fromAsync(glob.scan("."));
+  const scannedPath = await Array.fromAsync(glob.scan());
 
   console.log(scannedPath);
 
