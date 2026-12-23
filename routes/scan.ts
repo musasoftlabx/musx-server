@@ -234,6 +234,8 @@ export default async function scan(ws: ScanSocket) {
 
       ws.send("Finished processing waveforms!");
 
+      ws.send("Scanning completed successfully!");
+
       ws.close();
     }
   }
