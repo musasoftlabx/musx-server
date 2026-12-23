@@ -15,24 +15,18 @@ type PlaylistProps = {
 
 type PlaylistsProps = PlaylistProps[];
 
-const formatTime2 = (seconds: number) =>
-  new Date(seconds * 1000).toLocaleTimeString("en-GB", {
-    timeZone: "Etc/UTC",
-    hour12: false,
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+const formatTime = (seconds: number) => {
+  const totalSeconds = Math.floor(seconds);
+  const minutes = Math.floor(totalSeconds / 60);
 
-function formatTime(seconds: number) {
-  return [
-    Math.floor(seconds / 60 / 60),
-    Math.floor((seconds / 60) % 60),
-    Math.floor(seconds % 60),
-  ]
-    .join(":")
-    .replace(/\b(\d)\b/g, "0$1");
-}
+  if (minutes < 60) return `${minutes} mins`;
+
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  const remainingSeconds = totalSeconds % 60;
+
+  return `${hours}hr ${remainingMinutes}min ${remainingSeconds}sec`;
+};
 
 export default function playlists(limit: number) {
   // ? Get playlists
@@ -40,7 +34,7 @@ export default function playlists(limit: number) {
     DB.query(
       `SELECT * FROM playlists ORDER BY id DESC${
         limit > 0 ? " LIMIT " + limit : ""
-      }`
+      }`,
     ).all()
   );
 
@@ -52,7 +46,7 @@ export default function playlists(limit: number) {
         JOIN tracks
         ON trackId = tracks.id
         WHERE playlistId = ${id}
-      `
+      `,
     ).values()[0][0] as number;
 
     playlists[i].size = `${byteSize(
@@ -62,19 +56,19 @@ export default function playlists(limit: number) {
           JOIN tracks
           ON trackId = tracks.id
           WHERE playlistId = ${id}
-        `
-      ).values()[0][0] as number
+        `,
+      ).values()[0][0] as number,
     )}`;
 
-    playlists[i].duration = formatTime2(
+    playlists[i].duration = formatTime(
       DB.query(
         `SELECT SUM(duration) duration
           FROM playlistTracks
           JOIN tracks
           ON trackId = tracks.id
           WHERE playlistId = ${id}
-        `
-      ).values()[0][0] as number
+        `,
+      ).values()[0][0] as number,
     );
 
     playlists[i].artworks = DB.query(
@@ -84,7 +78,7 @@ export default function playlists(limit: number) {
         ON trackId = tracks.id
         WHERE playlistId = ${id}
         LIMIT 4
-      `
+      `,
     )
       .all()
       .map(({ artwork }: any) => artwork);
