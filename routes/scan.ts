@@ -144,17 +144,23 @@ export default async function scan(ws: ScanSocket) {
         artists,
       } of paths) {
         if (!existsSync(`${musicDirectory}/${path}`)) {
-          console.log(`[${dayjs().format("HH:mm:ss")}] ${id}: ${path}`);
-          DB.run(`DELETE FROM tracks WHERE id = ${id}`);
-          DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
-            path,
-            title,
-            artists,
-            dateTime,
-          ]);
-          await unlink(`./Artwork/${artwork}`);
-          await unlink(`./Waveform/${waveform}`);
-          ws.send(`[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`);
+          try {
+            DB.run(`DELETE FROM tracks WHERE id = ${id}`);
+            DB.run(`INSERT INTO deletedTracks VALUES (NULL, ?, ?, ?, ?)`, [
+              path,
+              title,
+              artists,
+              dateTime,
+            ]);
+            await unlink(`./Artwork/${artwork}`);
+            await unlink(`./Waveform/${waveform}`);
+            ws.send(`[${dayjs().format("HH:mm:ss")}] ${path} deleted!\n`);
+          } catch (err) {
+            if (err instanceof Error)
+              ws.send(
+                `[${dayjs().format("HH:mm:ss")}] Error deleting ${path}: ${err.message}\n`,
+              );
+          }
         }
       }
 
@@ -169,10 +175,7 @@ export default async function scan(ws: ScanSocket) {
         const artworkPath = `./Artwork/${artwork}`;
 
         // ? Skip processing if artwork is marked as missing
-        if (missingArtworks.includes(artworkPath)) {
-          ws.send(`[${dayjs().format("HH:mm:ss")}] Skipping ${artworkPath}`);
-          continue;
-        }
+        if (missingArtworks.includes(artworkPath)) continue;
 
         // ? Check if artwork already exists before attempting extraction
         if (!existsSync(artworkPath)) {
@@ -206,10 +209,7 @@ export default async function scan(ws: ScanSocket) {
         const waveformPath = `./Waveform/${waveform}`;
 
         // ? Skip processing if waveform is marked as missing
-        if (missingWaveforms.includes(waveformPath)) {
-          ws.send(`[${dayjs().format("HH:mm:ss")}] Skipping ${waveformPath}`);
-          continue;
-        }
+        if (missingWaveforms.includes(waveformPath)) continue;
 
         // ? Check if waveform already exists before attempting extraction
         if (!existsSync(waveformPath)) {
