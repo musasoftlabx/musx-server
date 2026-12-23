@@ -10,7 +10,12 @@ import { SQLQueryBindings } from "bun:sqlite";
 import missingArtworks from "../temp/missing-artworks.json";
 import missingWaveforms from "../temp/missing-waveforms.json";
 
-export default async function scan(ws: { send(message: string): unknown }) {
+type ScanSocket = {
+  send(message: string): unknown;
+  close(): unknown;
+};
+
+export default async function scan(ws: ScanSocket) {
   const newTracks: string[] = [];
   const musicDirectory = "./Music";
   const glob = new Glob("**/*.{mp3,flac,aac,m4a}");
@@ -154,7 +159,6 @@ export default async function scan(ws: { send(message: string): unknown }) {
       ws.send(`Processing artworks...`);
 
       let artworkCount = 0;
-      let waveformCount = 0;
 
       // ? Loop through library to extract or update artworks
       for await (const { path, artwork } of paths) {
@@ -191,6 +195,8 @@ export default async function scan(ws: { send(message: string): unknown }) {
 
       ws.send("Processing waveforms...");
 
+      let waveformCount = 0;
+
       // ? Loop through library to extract or update artworks
       for await (const { path, waveform } of paths) {
         const trackPath = `${musicDirectory}/${path}`;
@@ -223,6 +229,8 @@ export default async function scan(ws: { send(message: string): unknown }) {
       }
 
       ws.send("Finished processing waveforms!");
+
+      ws.close();
     }
   }
 }
