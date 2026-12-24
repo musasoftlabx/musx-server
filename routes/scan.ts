@@ -6,7 +6,7 @@ import { unlink } from "node:fs/promises";
 import dayjs from "dayjs";
 import { SQLQueryBindings } from "bun:sqlite";
 
-import { paths } from "../utils/getStoredPaths";
+import { paths, Track } from "../utils/getStoredPaths";
 import missingArtworks from "../temp/missing-artworks.json";
 import missingWaveforms from "../temp/missing-waveforms.json";
 
@@ -168,8 +168,12 @@ export default async function scan(ws: ScanSocket) {
 
       ws.send(`[${dayjs().format("HH:mm:ss")}] Processing artworks...`);
 
+      const newPaths = DB.query<Track, SQLQueryBindings[]>(
+        `SELECT  path, artwork, waveform FROM tracks`,
+      ).all();
+
       // ? Loop through library to extract or update artworks
-      for await (const { path, artwork } of paths) {
+      for await (const { path, artwork } of newPaths) {
         artworkCount++; // ? Increment artwork count for display purposes
         const trackPath = `${musicDirectory}/${path}`;
         const artworkPath = `./Artwork/${artwork}`;
@@ -203,7 +207,7 @@ export default async function scan(ws: ScanSocket) {
       ws.send(`[${dayjs().format("HH:mm:ss")}] Processing waveforms...`);
 
       // ? Loop through library to extract or update artworks
-      for await (const { path, waveform } of paths) {
+      for await (const { path, waveform } of newPaths) {
         waveformCount++; // ? Increment waveform count for display purposes
         const trackPath = `${musicDirectory}/${path}`;
         const waveformPath = `./Waveform/${waveform}`;
