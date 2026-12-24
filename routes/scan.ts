@@ -54,7 +54,7 @@ export default async function scan(ws: ScanSocket) {
       // ? Notify the client about the current probing progress
       ws.send(`[${dayjs().format("HH:mm:ss")}] Probing ${index}: ${path}\n`);
 
-      newTracks.push(path);
+      newTracks.push(`💿 ${path}`);
 
       try {
         const stdout: any = execSync(
@@ -133,7 +133,7 @@ export default async function scan(ws: ScanSocket) {
         `Finished probing. ${newTracks.length} new tracks found!\n\n${newTracks.slice(0, 20).join("\n")}`,
       );
 
-      ws.send(`Cleaning up missing files...`);
+      ws.send(`[${dayjs().format("HH:mm:ss")}] Cleaning up missing files...`);
 
       for await (const {
         id,
@@ -164,9 +164,9 @@ export default async function scan(ws: ScanSocket) {
         }
       }
 
-      ws.send(`Cleanup complete!`);
+      ws.send(`[${dayjs().format("HH:mm:ss")}] Cleanup complete!`);
 
-      ws.send(`Processing artworks...`);
+      ws.send(`[${dayjs().format("HH:mm:ss")}] Processing artworks...`);
 
       // ? Loop through library to extract or update artworks
       for await (const { path, artwork } of paths) {
@@ -198,9 +198,9 @@ export default async function scan(ws: ScanSocket) {
         }
       }
 
-      ws.send("Finished processing artworks!");
+      ws.send(`[${dayjs().format("HH:mm:ss")}] Finished processing artworks!`);
 
-      ws.send("Processing waveforms...");
+      ws.send(`[${dayjs().format("HH:mm:ss")}] Processing waveforms...`);
 
       // ? Loop through library to extract or update artworks
       for await (const { path, waveform } of paths) {
@@ -232,9 +232,11 @@ export default async function scan(ws: ScanSocket) {
         }
       }
 
-      ws.send("Finished processing waveforms!");
+      ws.send(`[${dayjs().format("HH:mm:ss")}] Finished processing waveforms!`);
 
-      ws.send("Scanning completed successfully!");
+      ws.send(
+        `[${dayjs().format("HH:mm:ss")}] Scanning completed successfully!`,
+      );
 
       ws.close();
     }
