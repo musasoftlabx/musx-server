@@ -34,7 +34,7 @@ export default function playlists(limit: number) {
   // ? Get playlists
   let playlists: PlaylistsProps = <PlaylistsProps>(
     DB.query(
-      `SELECT * FROM playlists ORDER BY id DESC${
+      `SELECT * FROM playlists ORDER BY modifiedOn DESC${
         limit > 0 ? " LIMIT " + limit : ""
       }`,
     ).all()

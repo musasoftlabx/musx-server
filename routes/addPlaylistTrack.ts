@@ -17,6 +17,12 @@ export default async function addPlaylistTrack(params: AddPlaylistTrack) {
   const position = Number(tracksCount[0][0]) + 1;
 
   try {
+    DB.run(
+      `UPDATE playlists
+       SET modifiedOn = DateTime('now')
+       WHERE id = ${playlistId}`,
+    );
+
     return DB.run(
       `INSERT INTO playlistTracks
        VALUES (
