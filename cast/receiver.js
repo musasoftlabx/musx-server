@@ -401,7 +401,8 @@ playerManager.addEventListener(
     const key = media.contentId || media.contentUrl || metadata.title;
     if (key !== currentMediaKey) {
       currentMediaKey = key;
-      //updateWaveform(media);
+      updateWaveform(media);
+      return;
       renderLyrics(null);
       fetch(media?.contentUrl.replace(".mp3", ".lrc"))
         .then((res) => res.text())
@@ -495,29 +496,29 @@ async function updateWaveform(media) {
 }
 
 // Progress updates
-// playerManager.addEventListener(
-//   cast.framework.events.EventType.TIME_UPDATE,
-//   () => {
-//     const current = playerManager.getCurrentTimeSec();
-//     const duration = playerManager.getDurationSec();
+playerManager.addEventListener(
+  cast.framework.events.EventType.TIME_UPDATE,
+  () => {
+    const current = playerManager.getCurrentTimeSec();
+    const duration = playerManager.getDurationSec();
 
-//     if (!Number.isFinite(duration) || duration <= 0) {
-//       progress.style.setProperty("--progress", "0%");
-//       elapsed.textContent = formatTime(current);
-//       total.textContent = "LIVE";
-//       return;
-//     }
+    if (!Number.isFinite(duration) || duration <= 0) {
+      progress.style.setProperty("--progress", "0%");
+      elapsed.textContent = formatTime(current);
+      total.textContent = "LIVE";
+      return;
+    }
 
-//     const percentage = Math.min(100, Math.max(0, (current / duration) * 100));
+    const percentage = Math.min(100, Math.max(0, (current / duration) * 100));
 
-//     progress.style.setProperty("--progress", `${percentage}%`);
+    progress.style.setProperty("--progress", `${percentage}%`);
 
-//     syncLyrics(current);
+    syncLyrics(current);
 
-//     elapsed.textContent = formatTime(current);
-//     total.textContent = formatTime(duration);
-//   },
-// );
+    elapsed.textContent = formatTime(current);
+    total.textContent = formatTime(duration);
+  },
+);
 
 // Handle receiver errors
 playerManager.addEventListener(cast.framework.events.EventType.ERROR, () => {
