@@ -566,6 +566,12 @@ body:not(.no-lyrics) .artist-icon {
   display: contents;
 }
 
+.album-marquee {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
 #title {
   font-size: clamp(36px, 2.8vw, 92px);
   line-height: 1.3;
@@ -593,6 +599,8 @@ body.no-lyrics #title {
   letter-spacing: 0.2em;
   margin: 0;
   margin-left: 2px;
+  width: max-content;
+  white-space: nowrap;
 }
 
 #artist {
@@ -1227,6 +1235,7 @@ body:not(.no-lyrics) .footer {
 
 @media (prefers-reduced-motion: no-preference) {
   .artist-marquee.is-overflowing,
+  .album-marquee.is-overflowing,
   body:not(.no-lyrics) .title-marquee.is-overflowing {
     -webkit-mask-image: linear-gradient(
       to right,
@@ -1245,6 +1254,7 @@ body:not(.no-lyrics) .footer {
   }
 
   .artist-marquee.is-overflowing #artist,
+  .album-marquee.is-overflowing #album,
   body:not(.no-lyrics) .title-marquee.is-overflowing #title {
     padding-inline: 12px;
     animation: text-marquee var(--marquee-duration) linear infinite alternate;
@@ -1299,6 +1309,7 @@ body:not(.no-lyrics) .footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #album,
   body:not(.no-lyrics) #title {
     max-width: 100%;
     overflow: hidden;

@@ -349,12 +349,35 @@ test("artist marquee activates only on overflow and adapts to text and viewport 
 test("marquee observes padded text bounds when calculating scroll distance", () => {
   const app = receiver();
   app.start();
-  for (const id of ["title", "artist"]) {
+  for (const id of ["title", "artist", "album"]) {
     expect(app.observations).toContainEqual({
       node: app.nodes.get(id),
       box: "border-box",
     });
   }
+});
+
+test("album marquee responds to overflow and resizing independently", () => {
+  const app = receiver();
+  app.start();
+  const viewport = app.nodes.get("albumMarquee")!;
+  const album = app.nodes.get("album")!;
+
+  album.scrollWidth = 340;
+  viewport.clientWidth = 100;
+  app.resize();
+  expect(viewport.classList.contains("is-overflowing")).toBe(true);
+  expect(viewport.style.getPropertyValue("--marquee-offset")).toBe("-240px");
+  expect(app.nodes.get("titleMarquee")?.classList.contains("is-overflowing")).toBe(false);
+
+  viewport.clientWidth = 0;
+  app.resize();
+  expect(viewport.classList.contains("is-overflowing")).toBe(false);
+
+  viewport.clientWidth = 400;
+  app.resize();
+  expect(viewport.classList.contains("is-overflowing")).toBe(false);
+  expect(viewport.style.getPropertyValue("--marquee-offset")).toBe("0px");
 });
 
 test("title marquee adapts to text and viewport changes independently of the artist", () => {

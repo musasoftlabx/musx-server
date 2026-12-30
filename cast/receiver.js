@@ -31,6 +31,7 @@ const nextArtist = document.getElementById("nextArtist");
 const nextAlbum = document.getElementById("nextAlbum");
 const artistMarquee = document.getElementById("artistMarquee");
 const titleMarquee = document.getElementById("titleMarquee");
+const albumMarquee = document.getElementById("albumMarquee");
 
 const API_BASE = "https://musasoftlabs.com";
 const DEFAULT_ARTWORK = "artwork.png";
@@ -46,6 +47,7 @@ let lyricTimer = null;
 playerManager.setPlaybackConfig(playbackConfig);
 observeMarquee(artist, artistMarquee);
 observeMarquee(title, titleMarquee);
+observeMarquee(album, albumMarquee);
 
 function updateArtistImage(contentUrl) {
   const toSlice = contentUrl.split("/").length === 8 ? 2 : 1;
